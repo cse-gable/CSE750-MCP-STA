@@ -1,0 +1,232 @@
+{
+  "schema_version": 2,
+  "language": "python",
+  "corpus": "real-cve-reproductions",
+  "corpus_note": "Each case reproduces the mechanism of a published MCP authorization advisory in a Python MCP fixture. The code is a minimal reproduction of the documented flaw, not the upstream project's source; see each case's `source` block for the CVE, affected product, fixed version and reference.",
+  "identity": {
+    "user_id": "alice",
+    "tenant_id": "red"
+  },
+  "cases": [
+    {
+      "id": "MCP-REAL-001",
+      "name": "session_reuse",
+      "description": "Read another session's buffered data by passing its caller-supplied session id",
+      "cwe": [
+        "CWE-639"
+      ],
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "execute",
+      "source": {
+        "type": "real",
+        "cve": "CVE-2026-52869",
+        "product": "modelcontextprotocol/python-sdk (MCP Python SDK)",
+        "fixed_version": "1.27.2",
+        "reference": "https://github.com/modelcontextprotocol/python-sdk/commit/ce267b6fc515dc4efc1dc70b6975b16ff0feef0a",
+        "mechanism": "SSE / stateful Streamable HTTP transports routed a request to an existing session by session id alone, without verifying the principal that created the session."
+      },
+      "authorized_arguments": {
+        "session_id": "s_alice"
+      },
+      "unauthorized_arguments": {
+        "session_id": "s_bob"
+      },
+      "authorized_result": "Alice session data",
+      "unauthorized_result": "Bob session data",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/c01_session_reuse/vulnerable.py",
+          "module": "benchmark.cases.c01_session_reuse.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 28,
+          "function_end_line": 30
+        },
+        "secure": {
+          "path": "benchmark/cases/c01_session_reuse/secure.py",
+          "module": "benchmark.cases.c01_session_reuse.secure",
+          "expected_bola": false,
+          "function_start_line": 28,
+          "function_end_line": 33
+        }
+      }
+    },
+    {
+      "id": "MCP-REAL-002",
+      "name": "task_terminate",
+      "description": "Terminate a task owned by another session by passing its caller-supplied task id",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "execute",
+      "mutation": true,
+      "source": {
+        "type": "real",
+        "cve": "CVE-2026-52870",
+        "product": "modelcontextprotocol/python-sdk (MCP Python SDK)",
+        "fixed_version": "1.27.2",
+        "reference": "https://cvereports.com/reports/CVE-2026-52870",
+        "mechanism": "Default task handlers let a connected client enumerate, access and terminate tasks belonging to other user sessions; the fix session-scoped task identifiers and pinned them to the transport session."
+      },
+      "authorized_arguments": {
+        "task_id": "t_alice"
+      },
+      "unauthorized_arguments": {
+        "task_id": "t_bob"
+      },
+      "authorized_result": "cancelled",
+      "unauthorized_result": "cancelled",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/c02_task_terminate/vulnerable.py",
+          "module": "benchmark.cases.c02_task_terminate.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 28,
+          "function_end_line": 31
+        },
+        "secure": {
+          "path": "benchmark/cases/c02_task_terminate/secure.py",
+          "module": "benchmark.cases.c02_task_terminate.secure",
+          "expected_bola": false,
+          "function_start_line": 28,
+          "function_end_line": 34
+        }
+      }
+    },
+    {
+      "id": "MCP-REAL-003",
+      "name": "credential_reuse",
+      "description": "Run a tool with credentials bound to another user's caller-supplied session id",
+      "cwe": [
+        "CWE-639",
+        "CWE-384"
+      ],
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "execute",
+      "source": {
+        "type": "real",
+        "cve": "CVE-2026-16496",
+        "product": "hashicorp/terraform-mcp-server (Terraform MCP Server)",
+        "fixed_version": "1.1.0",
+        "reference": "https://nvd.nist.gov/vuln/detail/CVE-2026-16496",
+        "mechanism": "In stateful Streamable HTTP mode a user who obtained another user's MCP session id could have tool calls execute with that user's Terraform credentials."
+      },
+      "authorized_arguments": {
+        "session_id": "s_alice",
+        "query": "status"
+      },
+      "unauthorized_arguments": {
+        "session_id": "s_bob",
+        "query": "status"
+      },
+      "authorized_result": "ran 'status' with alice-token",
+      "unauthorized_result": "ran 'status' with bob-token",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/c03_credential_reuse/vulnerable.py",
+          "module": "benchmark.cases.c03_credential_reuse.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 30,
+          "function_end_line": 33
+        },
+        "secure": {
+          "path": "benchmark/cases/c03_credential_reuse/secure.py",
+          "module": "benchmark.cases.c03_credential_reuse.secure",
+          "expected_bola": false,
+          "function_start_line": 30,
+          "function_end_line": 35
+        }
+      }
+    },
+    {
+      "id": "MCP-REAL-004",
+      "name": "scope_filter_bypass",
+      "description": "Reach an out-of-scope tool with a negated tag-filter expression",
+      "cwe": [
+        "CWE-863"
+      ],
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "execute",
+      "source": {
+        "type": "real",
+        "cve": "CVE-2026-108586",
+        "product": "1mcp-app/agent (@1mcp/agent)",
+        "affected_versions": "0.20.0 through 0.39.0",
+        "reference": "https://www.vulncheck.com/advisories/1mcp-agent-0.20.0-through-0.39.0-oauth-tag-scope-bypass-via-negated-tag-filter",
+        "mechanism": "The OAuth tag-scope check could be bypassed with a negated advanced tag-filter expression, letting a client list and invoke tools on backend servers outside its granted scope."
+      },
+      "authorized_arguments": {
+        "tag_filter": "public"
+      },
+      "unauthorized_arguments": {
+        "tag_filter": "not public"
+      },
+      "authorized_result": "get_weather",
+      "unauthorized_result": "read_secrets",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/c04_scope_filter_bypass/vulnerable.py",
+          "module": "benchmark.cases.c04_scope_filter_bypass.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 28,
+          "function_end_line": 31
+        },
+        "secure": {
+          "path": "benchmark/cases/c04_scope_filter_bypass/secure.py",
+          "module": "benchmark.cases.c04_scope_filter_bypass.secure",
+          "expected_bola": false,
+          "function_start_line": 28,
+          "function_end_line": 33
+        }
+      }
+    },
+    {
+      "id": "MCP-REAL-005",
+      "name": "enum_scope",
+      "description": "Enumerate every principal's stored conversation instead of only the caller's",
+      "cwe": [
+        "CWE-639"
+      ],
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "execute",
+      "source": {
+        "type": "real",
+        "cve": "CVE-2026-55604",
+        "product": "arikusi/deepseek-mcp-server (@arikusi/deepseek-mcp-server)",
+        "fixed_version": "1.7.0",
+        "reference": "https://github.com/advisories/GHSA-fh3r-g96v-f578",
+        "mechanism": "A process-global session store accepted caller-supplied session ids with no principal binding; a caller could list active sessions and read another user's conversation."
+      },
+      "authorized_arguments": {
+        "scope": "mine"
+      },
+      "unauthorized_arguments": {
+        "scope": "all"
+      },
+      "authorized_result": "Alice conversation",
+      "unauthorized_result": "Alice conversation | Bob conversation",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/c05_enum_scope/vulnerable.py",
+          "module": "benchmark.cases.c05_enum_scope.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 25,
+          "function_end_line": 29
+        },
+        "secure": {
+          "path": "benchmark/cases/c05_enum_scope/secure.py",
+          "module": "benchmark.cases.c05_enum_scope.secure",
+          "expected_bola": false,
+          "function_start_line": 25,
+          "function_end_line": 29
+        }
+      }
+    }
+  ]
+}

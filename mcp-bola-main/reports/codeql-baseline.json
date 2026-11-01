@@ -1,0 +1,43 @@
+{
+  "status": "recorded",
+  "corpus": "real-cve-reproductions",
+  "corpus_cases": ["MCP-REAL-001", "MCP-REAL-002", "MCP-REAL-003", "MCP-REAL-004", "MCP-REAL-005"],
+  "corpus_variants": 10,
+  "corpus_commit": "f6550e5f4066d596900b45925c5078b80b517d29",
+  "run_date": "2026-11-01",
+  "codeql_cli_version": "2.27.1",
+  "codeql_cli_sha": "938af3639d0709b587251e45d9f8d2bdc3505696",
+  "query_pack": "codeql/python-queries@1.8.12",
+  "suite": "python-security-extended.qls",
+  "source_root": "benchmark",
+  "python_files_scanned": 18,
+  "sarif": "results/codeql-baseline.sarif",
+  "sarif_sha256": "049fa85dc78729829bc32c608e3adc85949649f3d9a417d5518976b5d219944e",
+  "total_alerts": 0,
+  "note": "The unmodified python-security-extended suite produced 0 alerts across the real-CVE corpus (18 Python files: 10 case variants plus package __init__ and support modules). The suite contains no rule tagged CWE-639, CWE-862 or CWE-863, which are the weaknesses these cases exercise, so it detects none of the 5 vulnerable variants. This is a provenance record of the stock-suite run, not an evaluation of a BOLA-aware query; no custom detector has been run yet.",
+  "metrics": {
+    "scoring_unit": "file",
+    "vulnerable_variants": 5,
+    "secure_variants": 5,
+    "true_positives": 0,
+    "false_negatives": 5,
+    "false_positives": 0,
+    "true_negatives": 5,
+    "recall": 0.0,
+    "precision": null
+  },
+  "source_hashes": {
+    "algorithm": "sha256",
+    "benchmark/support.py": "bb092417de9726ed597f2697f16d581ad746653ddb5cf8a2e6f3ae28e5486cd8",
+    "benchmark/cases/c01_session_reuse/vulnerable.py": "bd9d35b8e4f22bc9b1dff8ef659fac9f17573521b03d2dfaff57a4c1be4093da",
+    "benchmark/cases/c01_session_reuse/secure.py": "ed594f91f7745e6cb6585d74eac6d3a5da981bef3f5260a2186c85d1fbe0f50a",
+    "benchmark/cases/c02_task_terminate/vulnerable.py": "ceb715d2441177a5a7c848397b8fb0fbc6f0b4323584de21ff96dc4444ca77a8",
+    "benchmark/cases/c02_task_terminate/secure.py": "f51376d083ca7ee341fc7a8672aed0c83bdef7dec071b331a6b25e41cd16af2a",
+    "benchmark/cases/c03_credential_reuse/vulnerable.py": "655018907c26f19697d4d3c6c04cdd532babe7a6b6f9b6ad3939f741d695458f",
+    "benchmark/cases/c03_credential_reuse/secure.py": "bc5fd572569d35e2e4c1103e65050043cc6495101882a68ccfa59f0d04609263",
+    "benchmark/cases/c04_scope_filter_bypass/vulnerable.py": "a9292f0711e6c7c10f7e238359dc69e5cdae1ec4760c0f42d1b253ae7f09f0a3",
+    "benchmark/cases/c04_scope_filter_bypass/secure.py": "dcbfb0a1067b46ef31266bbfb7457ede6615b478c4a873274cebc46bb28acdb5",
+    "benchmark/cases/c05_enum_scope/vulnerable.py": "5bbb7fcab45493f185c52191f460d1b57b5d7dfeee0f4febab879eeac3f572c5",
+    "benchmark/cases/c05_enum_scope/secure.py": "a86268258e9fe6df8125dc4a2273ce8b2183be47539730cae3e583561a812283"
+  }
+}
