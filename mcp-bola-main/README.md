@@ -1,9 +1,17 @@
-# MCP BOLA / IDOR benchmark (real-CVE reproductions)
+# MCP BOLA / IDOR benchmark
 
-Five paired Python MCP examples: **5 vulnerable + 5 secure implementations**.
-Each pair reproduces the mechanism of a **published MCP authorization advisory** —
+Twenty paired Python MCP examples (**20 vulnerable + 20 secure implementations**) of
 broken object-level authorization / IDOR, where a caller-supplied identifier is
 trusted to route or fetch state without binding it to the authenticated principal.
+The corpus has two arms, which are always reported separately:
+
+- **Real-CVE arm (5 pairs, `c01`..`c05`):** each pair reproduces the mechanism of a
+  **published MCP authorization advisory**.
+- **Synthetic arm (15 pairs, `s01`..`s09`, `g01`..`g07`):** eight hand ports of
+  scenarios from a vulnerable-by-design MCP lab, plus seven original guard-pattern
+  cases (see [Synthetic arm](#synthetic-arm)).
+
+The rest of this section describes the real-CVE arm.
 
 Every case is a **minimal reproduction of the documented flaw, not the upstream
 project's source code**. The secure variant is protected against that documented
@@ -12,7 +20,7 @@ certification. `manifest.json` records each case's CVE, affected product, fixed
 version and reference link.
 
 > An earlier version of this benchmark shipped eight *synthetic* BOLA cases
-> (`BOLA-001`..`BOLA-008`). Those have been removed; this corpus is real-CVE-derived.
+> (`BOLA-001`..`BOLA-008`). Those were removed; the current synthetic arm replaces them.
 
 ## Cases and provenance
 
@@ -47,6 +55,42 @@ Each variant starts with its own synthetic in-memory state and resets on restart
 servers use the official MCP Python SDK's **v1 FastMCP API**. These stdio-only
 fixtures are intended for local analysis.
 
+## Synthetic arm
+
+All synthetic cases share a multi-tenant note store (`benchmark/notes.py`): Alice in
+tenant `red`, Bob in `blue`, Dana the only admin. Identity still comes only from
+`current_principal()`. Each case exposes one tool, named in the manifest's `function`
+field.
+
+**Lab-derived ports (`s01`..`s09`, IDs `SYN-S*`).** These are hand ports of scenarios
+S1–S7 and S9 from [WRG-11/mcp-objauthz-lab](https://github.com/WRG-11/mcp-objauthz-lab)
+(MIT, commit `90781b2`), converted from its TypeScript tools to FastMCP. The lab
+also ships Semgrep rules for these same shapes. The ports keep the lab's helper names
+(`require_org_access`, `require_admin_role`) and the Python spellings its rules
+target (attribute records, `query(Note).filter_by(...)`), so for those rules they
+are an **in-distribution** test. S8 (resources), S10/S11 (HTTP headers) and the
+duplicate shapes S12/S13 are not ported. SYN-S5 deviates from the lab on purpose:
+non-admins may still read their own tenant's notes (recorded in the manifest).
+
+**Guard-pattern cases (`g01`..`g07`, IDs `SYN-G*`).** These are original cases for the
+Milestone 2 "helper/middleware" and "misleading check" families: a helper with a
+misleading name (G1), an ignored check result (G2), a check on the wrong object (G3),
+a check on one branch only (G4), a check after the effect (G5), a logging-only denial
+(G6), and an ownership check against a caller-supplied identity (G7). Several use
+helpers from `benchmark/policy.py`, whose names are outside the lab's guard
+vocabulary. Some vulnerable variants still contain `raise PermissionError`, so a
+detector that only looks for a raise cannot separate the pairs.
+
+Within every pair, only the tool handler differs; `test_pairs_share_scaffolding`
+enforces this. Manifest fields beyond the real-CVE arm:
+
+| Field | Meaning |
+|---|---|
+| `arm` | `real` or `synthetic`; report the arms separately |
+| `family` | Milestone 2 case family (`direct_retrieval`, `update_delete`, `helper_guard`, `caller_scoped_query`, `misleading_check`) |
+| `secure_behavior` | `deny` (must raise / MCP error, store unchanged) or `withhold` (returns `secure_unauthorized_result`, scoped to the caller) |
+| `vulnerable_raises_after_effect` | the vulnerable variant raises, but only after the protected mutation landed (G5) |
+
 ## Install and run
 
 Python 3.11 or newer:
@@ -60,15 +104,17 @@ python3 -m venv .venv
 
 The last command waits for MCP JSON-RPC on stdin; connect using an MCP client.
 Replace `vulnerable` with `secure` to run its counterpart, and the module path with
-any other case directory. Every case exposes a single tool named `execute`;
-`manifest.json` supplies module names, arguments, expected results, CWE mappings and
-function locations.
+any other case directory. Every case exposes a single tool (`execute` in the
+real-CVE arm, a descriptive name in the synthetic arm; see `function` in the
+manifest); `manifest.json` supplies module names, arguments, expected results, CWE
+mappings and function locations.
 
-Tests exercise legitimate access and an unauthorized attempt on **all 10 variants**,
+Tests exercise legitimate access and an unauthorized attempt on **all 40 variants**,
 over both direct handler calls and real MCP initialization / tool discovery / tool
-calls over stdio. For secure variants the unauthorized attempt must raise
+calls over stdio. For `deny` secure variants the unauthorized attempt must raise
 `PermissionError` (direct) or return an MCP error (stdio), and for state-mutating
-cases the store must be unchanged — denial precedes any mutation. Fixtures model
+cases the store must be unchanged — denial precedes any mutation. `withhold` secure
+variants must return the caller-scoped result instead. Fixtures model
 single-operation in-memory authorization, not distributed transactions or concurrent
 database access.
 
@@ -98,9 +144,12 @@ MCP tool inputs, `current_principal()`, dictionary object access, and
 ownership/session/scope checks. A generic taint query that flags every user-controlled
 lookup will incorrectly flag secure variants. Do not assume a stock security suite
 covers these cases. No detector is included: the benchmark is independent of the query
-being evaluated, and labels must not be used as detector features. The unmodified `security-extended`
-suite has been run against this corpus and produced 0 alerts (recall 0.0); see the
-[baseline report](reports/codeql-baseline.md) for the recorded result and reproduction.
+being evaluated, and labels must not be used as detector features. Three baselines have been
+run on the full corpus. Stock CodeQL `security-extended` and Semgrep `--config=auto`
+produced 0 alerts. The existing MCP-aware Semgrep rules from the lab detected 6 of 15
+synthetic and 0 of 5 real-CVE vulnerable variants, with no false positives. See
+[`reports/baselines.md`](reports/baselines.md); reproduce with
+`scripts/run_codeql_baseline.sh` and `scripts/run_semgrep_baselines.sh`.
 
 ## Scope and expansion
 

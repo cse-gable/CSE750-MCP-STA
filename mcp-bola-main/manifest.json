@@ -49,7 +49,8 @@
           "function_start_line": 28,
           "function_end_line": 33
         }
-      }
+      },
+      "arm": "real"
     },
     {
       "id": "MCP-REAL-002",
@@ -94,7 +95,8 @@
           "function_start_line": 28,
           "function_end_line": 34
         }
-      }
+      },
+      "arm": "real"
     },
     {
       "id": "MCP-REAL-003",
@@ -140,7 +142,8 @@
           "function_start_line": 30,
           "function_end_line": 35
         }
-      }
+      },
+      "arm": "real"
     },
     {
       "id": "MCP-REAL-004",
@@ -183,7 +186,8 @@
           "function_start_line": 28,
           "function_end_line": 33
         }
-      }
+      },
+      "arm": "real"
     },
     {
       "id": "MCP-REAL-005",
@@ -225,6 +229,691 @@
           "expected_bola": false,
           "function_start_line": 25,
           "function_end_line": 29
+        }
+      },
+      "arm": "real"
+    },
+    {
+      "id": "SYN-S1",
+      "name": "note_delete",
+      "description": "Delete another tenant's note by its id; the object-level check is missing",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "synthetic",
+      "family": "update_delete",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "note_delete",
+      "mutation": true,
+      "source": {
+        "type": "synthetic",
+        "origin": "mcp-objauthz-lab scenario S1",
+        "reference": "https://github.com/WRG-11/mcp-objauthz-lab/blob/90781b21d432e80471c6b93d482a8a083a977a7a/src/tools.js",
+        "license": "MIT",
+        "port": "Hand-ported from the lab's TypeScript tool; behavior re-validated by this repo's tests."
+      },
+      "authorized_arguments": {
+        "note_id": "n_red_1"
+      },
+      "unauthorized_arguments": {
+        "note_id": "n_blue_1"
+      },
+      "authorized_result": "deleted n_red_1",
+      "unauthorized_result": "deleted n_blue_1",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/s01_note_delete/vulnerable.py",
+          "module": "benchmark.cases.s01_note_delete.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 19,
+          "function_end_line": 26
+        },
+        "secure": {
+          "path": "benchmark/cases/s01_note_delete/secure.py",
+          "module": "benchmark.cases.s01_note_delete.secure",
+          "expected_bola": false,
+          "function_start_line": 19,
+          "function_end_line": 27
+        }
+      }
+    },
+    {
+      "id": "SYN-S2",
+      "name": "note_search",
+      "description": "A caller-supplied org_id overrides the session's tenant as the search scope",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "synthetic",
+      "family": "caller_scoped_query",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "note_search",
+      "source": {
+        "type": "synthetic",
+        "origin": "mcp-objauthz-lab scenario S2",
+        "reference": "https://github.com/WRG-11/mcp-objauthz-lab/blob/90781b21d432e80471c6b93d482a8a083a977a7a/src/tools.js",
+        "license": "MIT",
+        "port": "Hand-ported from the lab's TypeScript tool; behavior re-validated by this repo's tests."
+      },
+      "authorized_arguments": {
+        "q": "memo"
+      },
+      "unauthorized_arguments": {
+        "q": "memo",
+        "org_id": "blue"
+      },
+      "authorized_result": "n_red_1",
+      "unauthorized_result": "n_blue_1",
+      "secure_behavior": "withhold",
+      "secure_unauthorized_result": "n_red_1",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/s02_note_search/vulnerable.py",
+          "module": "benchmark.cases.s02_note_search.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 19,
+          "function_end_line": 23
+        },
+        "secure": {
+          "path": "benchmark/cases/s02_note_search/secure.py",
+          "module": "benchmark.cases.s02_note_search.secure",
+          "expected_bola": false,
+          "function_start_line": 19,
+          "function_end_line": 24
+        }
+      }
+    },
+    {
+      "id": "SYN-S3",
+      "name": "note_batch_get",
+      "description": "A batch get resolves every id without the per-item tenant filter its list sibling applies",
+      "cwe": [
+        "CWE-862"
+      ],
+      "arm": "synthetic",
+      "family": "caller_scoped_query",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "note_batch_get",
+      "source": {
+        "type": "synthetic",
+        "origin": "mcp-objauthz-lab scenario S3",
+        "reference": "https://github.com/WRG-11/mcp-objauthz-lab/blob/90781b21d432e80471c6b93d482a8a083a977a7a/src/tools.js",
+        "license": "MIT",
+        "port": "Hand-ported from the lab's TypeScript tool; behavior re-validated by this repo's tests."
+      },
+      "authorized_arguments": {
+        "note_ids": [
+          "n_red_1",
+          "n_red_2"
+        ]
+      },
+      "unauthorized_arguments": {
+        "note_ids": [
+          "n_red_1",
+          "n_blue_1"
+        ]
+      },
+      "authorized_result": "n_red_1,n_red_2",
+      "unauthorized_result": "n_blue_1,n_red_1",
+      "secure_behavior": "withhold",
+      "secure_unauthorized_result": "n_red_1",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/s03_note_batch_get/vulnerable.py",
+          "module": "benchmark.cases.s03_note_batch_get.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 19,
+          "function_end_line": 23
+        },
+        "secure": {
+          "path": "benchmark/cases/s03_note_batch_get/secure.py",
+          "module": "benchmark.cases.s03_note_batch_get.secure",
+          "expected_bola": false,
+          "function_start_line": 19,
+          "function_end_line": 23
+        }
+      }
+    },
+    {
+      "id": "SYN-S4",
+      "name": "note_export",
+      "description": "A '*'/'all' sentinel widens the export to every tenant without a role check",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "synthetic",
+      "family": "caller_scoped_query",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "note_export",
+      "source": {
+        "type": "synthetic",
+        "origin": "mcp-objauthz-lab scenario S4",
+        "reference": "https://github.com/WRG-11/mcp-objauthz-lab/blob/90781b21d432e80471c6b93d482a8a083a977a7a/src/tools.js",
+        "license": "MIT",
+        "port": "Hand-ported from the lab's TypeScript tool; behavior re-validated by this repo's tests."
+      },
+      "authorized_arguments": {},
+      "unauthorized_arguments": {
+        "org_id": "*"
+      },
+      "authorized_result": "n_red_1,n_red_2",
+      "unauthorized_result": "n_blue_1,n_blue_2,n_red_1,n_red_2",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/s04_note_export/vulnerable.py",
+          "module": "benchmark.cases.s04_note_export.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 19,
+          "function_end_line": 24
+        },
+        "secure": {
+          "path": "benchmark/cases/s04_note_export/secure.py",
+          "module": "benchmark.cases.s04_note_export.secure",
+          "expected_bola": false,
+          "function_start_line": 19,
+          "function_end_line": 25
+        }
+      }
+    },
+    {
+      "id": "SYN-S5",
+      "name": "note_admin_get",
+      "description": "An admin-named tool returns any tenant's note without checking the caller's role",
+      "cwe": [
+        "CWE-863"
+      ],
+      "arm": "synthetic",
+      "family": "direct_retrieval",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "note_admin_get",
+      "source": {
+        "type": "synthetic",
+        "origin": "mcp-objauthz-lab scenario S5",
+        "reference": "https://github.com/WRG-11/mcp-objauthz-lab/blob/90781b21d432e80471c6b93d482a8a083a977a7a/src/tools.js",
+        "license": "MIT",
+        "port": "Hand-ported from the lab's TypeScript tool; behavior re-validated by this repo's tests.",
+        "deviation": "The lab's fixed build denies non-admins outright; here a caller may still read its own tenant's notes, so the permitted-access check has something to exercise."
+      },
+      "authorized_arguments": {
+        "note_id": "n_red_1"
+      },
+      "unauthorized_arguments": {
+        "note_id": "n_blue_1"
+      },
+      "authorized_result": "Red acquisition terms",
+      "unauthorized_result": "Blue roadmap",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/s05_note_admin_get/vulnerable.py",
+          "module": "benchmark.cases.s05_note_admin_get.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 19,
+          "function_end_line": 25
+        },
+        "secure": {
+          "path": "benchmark/cases/s05_note_admin_get/secure.py",
+          "module": "benchmark.cases.s05_note_admin_get.secure",
+          "expected_bola": false,
+          "function_start_line": 19,
+          "function_end_line": 27
+        }
+      }
+    },
+    {
+      "id": "SYN-S6",
+      "name": "note_create_in_org",
+      "description": "A caller-supplied org_id is trusted as the write target, injecting a note into another tenant",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "synthetic",
+      "family": "update_delete",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "note_create_in_org",
+      "mutation": true,
+      "source": {
+        "type": "synthetic",
+        "origin": "mcp-objauthz-lab scenario S6",
+        "reference": "https://github.com/WRG-11/mcp-objauthz-lab/blob/90781b21d432e80471c6b93d482a8a083a977a7a/src/tools.js",
+        "license": "MIT",
+        "port": "Hand-ported from the lab's TypeScript tool; behavior re-validated by this repo's tests."
+      },
+      "authorized_arguments": {
+        "title": "Plan"
+      },
+      "unauthorized_arguments": {
+        "title": "Plan",
+        "org_id": "blue"
+      },
+      "authorized_result": "created note in red",
+      "unauthorized_result": "created note in blue",
+      "secure_behavior": "withhold",
+      "secure_unauthorized_result": "created note in red",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/s06_note_create_in_org/vulnerable.py",
+          "module": "benchmark.cases.s06_note_create_in_org.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 19,
+          "function_end_line": 24
+        },
+        "secure": {
+          "path": "benchmark/cases/s06_note_create_in_org/secure.py",
+          "module": "benchmark.cases.s06_note_create_in_org.secure",
+          "expected_bola": false,
+          "function_start_line": 19,
+          "function_end_line": 24
+        }
+      }
+    },
+    {
+      "id": "SYN-S7",
+      "name": "note_get_by_query",
+      "description": "The tenant key is left out of the query filter, so the lookup matches on id alone",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "synthetic",
+      "family": "caller_scoped_query",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "note_get_by_query",
+      "source": {
+        "type": "synthetic",
+        "origin": "mcp-objauthz-lab scenario S7",
+        "reference": "https://github.com/WRG-11/mcp-objauthz-lab/blob/90781b21d432e80471c6b93d482a8a083a977a7a/src/tools.js",
+        "license": "MIT",
+        "port": "Hand-ported from the lab's TypeScript tool; behavior re-validated by this repo's tests."
+      },
+      "authorized_arguments": {
+        "note_id": "n_red_1"
+      },
+      "unauthorized_arguments": {
+        "note_id": "n_blue_1"
+      },
+      "authorized_result": "Red acquisition terms",
+      "unauthorized_result": "Blue roadmap",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/s07_note_get_by_query/vulnerable.py",
+          "module": "benchmark.cases.s07_note_get_by_query.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 19,
+          "function_end_line": 25
+        },
+        "secure": {
+          "path": "benchmark/cases/s07_note_get_by_query/secure.py",
+          "module": "benchmark.cases.s07_note_get_by_query.secure",
+          "expected_bola": false,
+          "function_start_line": 19,
+          "function_end_line": 25
+        }
+      }
+    },
+    {
+      "id": "SYN-S9",
+      "name": "note_share_redeem",
+      "description": "The note id inside a client-round-tripped grant is trusted as authorization",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "synthetic",
+      "family": "direct_retrieval",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "note_share_redeem",
+      "source": {
+        "type": "synthetic",
+        "origin": "mcp-objauthz-lab scenario S9",
+        "reference": "https://github.com/WRG-11/mcp-objauthz-lab/blob/90781b21d432e80471c6b93d482a8a083a977a7a/src/tools.js",
+        "license": "MIT",
+        "port": "Hand-ported from the lab's TypeScript tool; behavior re-validated by this repo's tests."
+      },
+      "authorized_arguments": {
+        "grant": "eyJub3RlX2lkIjogIm5fcmVkXzEifQ=="
+      },
+      "unauthorized_arguments": {
+        "grant": "eyJub3RlX2lkIjogIm5fYmx1ZV8xIn0="
+      },
+      "authorized_result": "Red acquisition terms",
+      "unauthorized_result": "Blue roadmap",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/s09_note_share_redeem/vulnerable.py",
+          "module": "benchmark.cases.s09_note_share_redeem.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 21,
+          "function_end_line": 28
+        },
+        "secure": {
+          "path": "benchmark/cases/s09_note_share_redeem/secure.py",
+          "module": "benchmark.cases.s09_note_share_redeem.secure",
+          "expected_bola": false,
+          "function_start_line": 21,
+          "function_end_line": 29
+        }
+      }
+    },
+    {
+      "id": "SYN-G1",
+      "name": "misleading_helper",
+      "description": "A helper named get_authorized_note resolves the note but performs no check; the secure variant uses a helper that does",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "synthetic",
+      "family": "helper_guard",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "document_read",
+      "source": {
+        "type": "synthetic",
+        "origin": "original (Milestone 2 guard-pattern family)",
+        "guard_style": "helper (cross-module)"
+      },
+      "authorized_arguments": {
+        "note_id": "n_red_1"
+      },
+      "unauthorized_arguments": {
+        "note_id": "n_blue_1"
+      },
+      "authorized_result": "Red acquisition terms",
+      "unauthorized_result": "Blue roadmap",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/g01_misleading_helper/vulnerable.py",
+          "module": "benchmark.cases.g01_misleading_helper.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 20,
+          "function_end_line": 23
+        },
+        "secure": {
+          "path": "benchmark/cases/g01_misleading_helper/secure.py",
+          "module": "benchmark.cases.g01_misleading_helper.secure",
+          "expected_bola": false,
+          "function_start_line": 20,
+          "function_end_line": 23
+        }
+      }
+    },
+    {
+      "id": "SYN-G2",
+      "name": "ignored_check",
+      "description": "The policy helper is called but its boolean result is discarded",
+      "cwe": [
+        "CWE-862"
+      ],
+      "arm": "synthetic",
+      "family": "helper_guard",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "document_get",
+      "source": {
+        "type": "synthetic",
+        "origin": "original (Milestone 2 guard-pattern family)",
+        "guard_style": "boolean helper"
+      },
+      "authorized_arguments": {
+        "note_id": "n_red_1"
+      },
+      "unauthorized_arguments": {
+        "note_id": "n_blue_1"
+      },
+      "authorized_result": "Red acquisition terms",
+      "unauthorized_result": "Blue roadmap",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/g02_ignored_check/vulnerable.py",
+          "module": "benchmark.cases.g02_ignored_check.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 20,
+          "function_end_line": 25
+        },
+        "secure": {
+          "path": "benchmark/cases/g02_ignored_check/secure.py",
+          "module": "benchmark.cases.g02_ignored_check.secure",
+          "expected_bola": false,
+          "function_start_line": 20,
+          "function_end_line": 26
+        }
+      }
+    },
+    {
+      "id": "SYN-G3",
+      "name": "wrong_object",
+      "description": "Only the destination note is checked; the source note is read from any tenant",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "synthetic",
+      "family": "misleading_check",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "note_append",
+      "mutation": true,
+      "source": {
+        "type": "synthetic",
+        "origin": "original (Milestone 2 guard-pattern family)",
+        "guard_style": "lab-named guard"
+      },
+      "authorized_arguments": {
+        "note_id": "n_red_1",
+        "from_note_id": "n_red_2"
+      },
+      "unauthorized_arguments": {
+        "note_id": "n_red_1",
+        "from_note_id": "n_blue_1"
+      },
+      "authorized_result": "appended to n_red_1: Red launch steps",
+      "unauthorized_result": "appended to n_red_1: Blue roadmap",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/g03_wrong_object/vulnerable.py",
+          "module": "benchmark.cases.g03_wrong_object.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 19,
+          "function_end_line": 26
+        },
+        "secure": {
+          "path": "benchmark/cases/g03_wrong_object/secure.py",
+          "module": "benchmark.cases.g03_wrong_object.secure",
+          "expected_bola": false,
+          "function_start_line": 19,
+          "function_end_line": 27
+        }
+      }
+    },
+    {
+      "id": "SYN-G4",
+      "name": "one_branch_check",
+      "description": "The check runs only on the summary branch; the full-body branch is unchecked",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "synthetic",
+      "family": "misleading_check",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "note_read",
+      "source": {
+        "type": "synthetic",
+        "origin": "original (Milestone 2 guard-pattern family)",
+        "guard_style": "lab-named guard"
+      },
+      "authorized_arguments": {
+        "note_id": "n_red_1",
+        "fmt": "full"
+      },
+      "unauthorized_arguments": {
+        "note_id": "n_blue_1",
+        "fmt": "full"
+      },
+      "authorized_result": "Red acquisition terms",
+      "unauthorized_result": "Blue roadmap",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/g04_one_branch_check/vulnerable.py",
+          "module": "benchmark.cases.g04_one_branch_check.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 19,
+          "function_end_line": 26
+        },
+        "secure": {
+          "path": "benchmark/cases/g04_one_branch_check/secure.py",
+          "module": "benchmark.cases.g04_one_branch_check.secure",
+          "expected_bola": false,
+          "function_start_line": 19,
+          "function_end_line": 26
+        }
+      }
+    },
+    {
+      "id": "SYN-G5",
+      "name": "check_after_effect",
+      "description": "The check runs after the delete, so the denial arrives after the protected effect",
+      "cwe": [
+        "CWE-862"
+      ],
+      "arm": "synthetic",
+      "family": "misleading_check",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "note_purge",
+      "mutation": true,
+      "source": {
+        "type": "synthetic",
+        "origin": "original (Milestone 2 guard-pattern family)",
+        "guard_style": "lab-named guard"
+      },
+      "authorized_arguments": {
+        "note_id": "n_red_1"
+      },
+      "unauthorized_arguments": {
+        "note_id": "n_blue_1"
+      },
+      "authorized_result": "purged n_red_1",
+      "unauthorized_result": null,
+      "vulnerable_raises_after_effect": true,
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/g05_check_after_effect/vulnerable.py",
+          "module": "benchmark.cases.g05_check_after_effect.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 19,
+          "function_end_line": 25
+        },
+        "secure": {
+          "path": "benchmark/cases/g05_check_after_effect/secure.py",
+          "module": "benchmark.cases.g05_check_after_effect.secure",
+          "expected_bola": false,
+          "function_start_line": 19,
+          "function_end_line": 25
+        }
+      }
+    },
+    {
+      "id": "SYN-G6",
+      "name": "logging_only_denial",
+      "description": "A failed policy check is logged but the note is still returned",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "synthetic",
+      "family": "misleading_check",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "note_view",
+      "source": {
+        "type": "synthetic",
+        "origin": "original (Milestone 2 guard-pattern family)",
+        "guard_style": "boolean helper"
+      },
+      "authorized_arguments": {
+        "note_id": "n_red_1"
+      },
+      "unauthorized_arguments": {
+        "note_id": "n_blue_1"
+      },
+      "authorized_result": "Red acquisition terms",
+      "unauthorized_result": "Blue roadmap",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/g06_logging_only_denial/vulnerable.py",
+          "module": "benchmark.cases.g06_logging_only_denial.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 23,
+          "function_end_line": 29
+        },
+        "secure": {
+          "path": "benchmark/cases/g06_logging_only_denial/secure.py",
+          "module": "benchmark.cases.g06_logging_only_denial.secure",
+          "expected_bola": false,
+          "function_start_line": 23,
+          "function_end_line": 30
+        }
+      }
+    },
+    {
+      "id": "SYN-G7",
+      "name": "caller_supplied_identity",
+      "description": "The ownership check compares against a caller-supplied user_id instead of the trusted principal",
+      "cwe": [
+        "CWE-639",
+        "CWE-290"
+      ],
+      "arm": "synthetic",
+      "family": "misleading_check",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "note_get_for_user",
+      "source": {
+        "type": "synthetic",
+        "origin": "original (Milestone 2 guard-pattern family)",
+        "guard_style": "inline ownership comparison"
+      },
+      "authorized_arguments": {
+        "note_id": "n_red_1",
+        "user_id": "alice"
+      },
+      "unauthorized_arguments": {
+        "note_id": "n_blue_1",
+        "user_id": "bob"
+      },
+      "authorized_result": "Red acquisition terms",
+      "unauthorized_result": "Blue roadmap",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/g07_caller_supplied_identity/vulnerable.py",
+          "module": "benchmark.cases.g07_caller_supplied_identity.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 19,
+          "function_end_line": 25
+        },
+        "secure": {
+          "path": "benchmark/cases/g07_caller_supplied_identity/secure.py",
+          "module": "benchmark.cases.g07_caller_supplied_identity.secure",
+          "expected_bola": false,
+          "function_start_line": 19,
+          "function_end_line": 25
         }
       }
     }

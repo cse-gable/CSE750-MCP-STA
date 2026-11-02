@@ -1,5 +1,9 @@
 # CodeQL baseline — stock suite on the real-CVE corpus
 
+> **Superseded for the current corpus by [`baselines.md`](baselines.md)** (2026-11-02,
+> 20 cases / 40 variants, CodeQL plus both Semgrep baselines). The same CLI and pack
+> again produced 0 alerts. This file remains the record of the 5-case run.
+
 **Status: recorded. The unmodified `python-security-extended` suite produced 0 alerts.**
 
 Run on 2026-11-01 against the current real-CVE corpus

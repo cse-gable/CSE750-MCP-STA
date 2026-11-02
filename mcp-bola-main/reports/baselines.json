@@ -1,0 +1,191 @@
+{
+  "run_date": "2026-11-02",
+  "scoring_unit": "file",
+  "corpus_cases": 20,
+  "corpus_variants": 40,
+  "runs": {
+    "codeql-security-extended": {
+      "tool": "CodeQL",
+      "version": "2.27.1 (938af36)",
+      "config": "codeql/python-queries@1.8.12 python-security-extended.qls",
+      "sarif": "reports/sarif/codeql-security-extended.sarif",
+      "sarif_sha256": "37e7d129240c649f0b9897ee6517c0cab7d515a4c4a1e9c6657c2b0087c52715",
+      "rules_declared": 50,
+      "total_alerts": 0,
+      "scores": {
+        "real": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 5,
+          "TN": 5,
+          "precision": null,
+          "recall": 0.0
+        },
+        "synthetic": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 15,
+          "TN": 15,
+          "precision": null,
+          "recall": 0.0
+        },
+        "all": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 20,
+          "TN": 20,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "detected_variants": []
+    },
+    "semgrep-auto": {
+      "tool": "Semgrep",
+      "version": "1.183.0",
+      "config": "--config=auto (registry, resolved at scan time)",
+      "sarif": "reports/sarif/semgrep-auto.sarif",
+      "sarif_sha256": "d7e5d51ec1342d70928c51a62345cdfaa8872b401c4bcbeb41b741263580fe42",
+      "rules_declared": 1074,
+      "total_alerts": 0,
+      "scores": {
+        "real": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 5,
+          "TN": 5,
+          "precision": null,
+          "recall": 0.0
+        },
+        "synthetic": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 15,
+          "TN": 15,
+          "precision": null,
+          "recall": 0.0
+        },
+        "all": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 20,
+          "TN": 20,
+          "precision": null,
+          "recall": 0.0
+        }
+      },
+      "detected_variants": []
+    },
+    "semgrep-lab": {
+      "tool": "Semgrep",
+      "version": "1.183.0",
+      "config": "WRG-11/mcp-objauthz-lab detection/semgrep @ 90781b2 (45 rules, 12 apply to Python)",
+      "sarif": "reports/sarif/semgrep-lab.sarif",
+      "sarif_sha256": "a109a90da00e99bbdbf838fb61e6f581d06700b6a95b9493496caae9c156f19b",
+      "rules_declared": 45,
+      "total_alerts": 7,
+      "scores": {
+        "real": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 5,
+          "TN": 5,
+          "precision": null,
+          "recall": 0.0
+        },
+        "synthetic": {
+          "TP": 6,
+          "FP": 0,
+          "FN": 9,
+          "TN": 15,
+          "precision": 1.0,
+          "recall": 0.4
+        },
+        "all": {
+          "TP": 6,
+          "FP": 0,
+          "FN": 14,
+          "TN": 20,
+          "precision": 1.0,
+          "recall": 0.3
+        }
+      },
+      "detected_variants": [
+        "benchmark/cases/g05_check_after_effect/vulnerable.py",
+        "benchmark/cases/s01_note_delete/vulnerable.py",
+        "benchmark/cases/s02_note_search/vulnerable.py",
+        "benchmark/cases/s05_note_admin_get/vulnerable.py",
+        "benchmark/cases/s06_note_create_in_org/vulnerable.py",
+        "benchmark/cases/s07_note_get_by_query/vulnerable.py"
+      ]
+    }
+  },
+  "source_hashes": {
+    "algorithm": "sha256",
+    "benchmark/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/c01_session_reuse/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/c01_session_reuse/secure.py": "ed594f91f7745e6cb6585d74eac6d3a5da981bef3f5260a2186c85d1fbe0f50a",
+    "benchmark/cases/c01_session_reuse/vulnerable.py": "bd9d35b8e4f22bc9b1dff8ef659fac9f17573521b03d2dfaff57a4c1be4093da",
+    "benchmark/cases/c02_task_terminate/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/c02_task_terminate/secure.py": "f51376d083ca7ee341fc7a8672aed0c83bdef7dec071b331a6b25e41cd16af2a",
+    "benchmark/cases/c02_task_terminate/vulnerable.py": "ceb715d2441177a5a7c848397b8fb0fbc6f0b4323584de21ff96dc4444ca77a8",
+    "benchmark/cases/c03_credential_reuse/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/c03_credential_reuse/secure.py": "bc5fd572569d35e2e4c1103e65050043cc6495101882a68ccfa59f0d04609263",
+    "benchmark/cases/c03_credential_reuse/vulnerable.py": "655018907c26f19697d4d3c6c04cdd532babe7a6b6f9b6ad3939f741d695458f",
+    "benchmark/cases/c04_scope_filter_bypass/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/c04_scope_filter_bypass/secure.py": "dcbfb0a1067b46ef31266bbfb7457ede6615b478c4a873274cebc46bb28acdb5",
+    "benchmark/cases/c04_scope_filter_bypass/vulnerable.py": "a9292f0711e6c7c10f7e238359dc69e5cdae1ec4760c0f42d1b253ae7f09f0a3",
+    "benchmark/cases/c05_enum_scope/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/c05_enum_scope/secure.py": "a86268258e9fe6df8125dc4a2273ce8b2183be47539730cae3e583561a812283",
+    "benchmark/cases/c05_enum_scope/vulnerable.py": "5bbb7fcab45493f185c52191f460d1b57b5d7dfeee0f4febab879eeac3f572c5",
+    "benchmark/cases/g01_misleading_helper/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/g01_misleading_helper/secure.py": "03ddcff18c53b09c4f90a9b579c6ef63adf260db469029c3d89dbc74cc829b62",
+    "benchmark/cases/g01_misleading_helper/vulnerable.py": "b6f7533e74eadb04181d57d5883818a1118542e1d0e01fe3e54ee27722bf79a4",
+    "benchmark/cases/g02_ignored_check/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/g02_ignored_check/secure.py": "90e2a81cfaa931edd45b89274e75a4a6816f085b0462bf0b417c6a000f6cbe56",
+    "benchmark/cases/g02_ignored_check/vulnerable.py": "ea5126fb1c18f3e0abce24a215d6e7bae6bb03729bedd24b306ee50989f3b7a5",
+    "benchmark/cases/g03_wrong_object/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/g03_wrong_object/secure.py": "363d3c77cca2da361238e1fb187629e26154a4e6820258026cab105696abba1c",
+    "benchmark/cases/g03_wrong_object/vulnerable.py": "86f4fcbac4422d0fe64273816b74248ac889cd684a421da161a532e463ac284f",
+    "benchmark/cases/g04_one_branch_check/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/g04_one_branch_check/secure.py": "198e5190fcc2f46d8d8273da7249cd4f01b00809d3d11fa8e09f1319b76f0678",
+    "benchmark/cases/g04_one_branch_check/vulnerable.py": "eb97b811b473fd357649e36f8f73c045ba026310bbf9cb9c31b1f983714a8b89",
+    "benchmark/cases/g05_check_after_effect/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/g05_check_after_effect/secure.py": "3cb95977bd7378ae18cd5166e9d8f1e6b489c39b8acd03b0b75ef76cf73b0abb",
+    "benchmark/cases/g05_check_after_effect/vulnerable.py": "34207072ba6e1b1db16aafccca00983707449f74365defa0368b93da27c20ca1",
+    "benchmark/cases/g06_logging_only_denial/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/g06_logging_only_denial/secure.py": "5ba13b6fdc4f044341fb7143668b7b9534ab3f1da3d266e814fd576405b1dcdb",
+    "benchmark/cases/g06_logging_only_denial/vulnerable.py": "53c176bc7ddb3fac599339f09fcb6cf9dd89e0c5dceb12a5ea4281f56d4d3300",
+    "benchmark/cases/g07_caller_supplied_identity/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/g07_caller_supplied_identity/secure.py": "c83feea92ef3c7f322f4bd1aea363450b3b551d007228d454f131058a0020e90",
+    "benchmark/cases/g07_caller_supplied_identity/vulnerable.py": "b382bbccaee4085c58fe490ee89a2430d4b15c48279a9657dbf22d5849146ac3",
+    "benchmark/cases/s01_note_delete/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/s01_note_delete/secure.py": "8daa6678c5cea572550c5c970d513a4f9b661076b6e15e50c46367647ab937cb",
+    "benchmark/cases/s01_note_delete/vulnerable.py": "54195ffee5f870634cc8e0e24a3d97711bbf15bbd1fd6e7ee0c30a540a19a8b9",
+    "benchmark/cases/s02_note_search/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/s02_note_search/secure.py": "880de236973d0b20be2503cc40e3262a8ee774f19e76c6a0cdfda5de0a04b65c",
+    "benchmark/cases/s02_note_search/vulnerable.py": "c33312c0825f33f1b327cb4688511c6c55c7271405485aa8a02d1c15b55c170d",
+    "benchmark/cases/s03_note_batch_get/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/s03_note_batch_get/secure.py": "cee7f61c2bc384c3f79ceb702a22343fc6465e348dc518640355d9596ad7fab9",
+    "benchmark/cases/s03_note_batch_get/vulnerable.py": "153467c1d143ec5841e2b6cd70c8ebe3ec3fd78a4a14803389f5a7903b1018c1",
+    "benchmark/cases/s04_note_export/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/s04_note_export/secure.py": "3ed4c1f59e7f7cc96cb426fcc10c4afa7cc7ebe4c8a3c374fbf0d8d3f5584342",
+    "benchmark/cases/s04_note_export/vulnerable.py": "a3e4829ee16cf9397da94319e2286e928a069c3ff2690fbe01264cc61bebe472",
+    "benchmark/cases/s05_note_admin_get/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/s05_note_admin_get/secure.py": "402ed8a194cb0e147fd128bad8671c277eb5b8af0b8140188f8b87bea2e7b4c0",
+    "benchmark/cases/s05_note_admin_get/vulnerable.py": "c64faa0b0afc54c118e2566b49c29cea284f51271f833e8d3f418e6c49a6836b",
+    "benchmark/cases/s06_note_create_in_org/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/s06_note_create_in_org/secure.py": "d5242206351d3c63b9bddba0c6b034267f327bad89e18c50c3ebe66be89bc5fe",
+    "benchmark/cases/s06_note_create_in_org/vulnerable.py": "e6d94cec628af1a02f9ef7a46cf757914e510e50c6f93a35219dce618e295778",
+    "benchmark/cases/s07_note_get_by_query/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/s07_note_get_by_query/secure.py": "dba63ac4ed6b0b30e72288a9924177c0c6fd1e3d05a1ae27377ac13d5b5c0e36",
+    "benchmark/cases/s07_note_get_by_query/vulnerable.py": "ac5f90a4053a482894bb5f87a7cb676c42bd0216318bdc96d5e512a4f63805f4",
+    "benchmark/cases/s09_note_share_redeem/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/cases/s09_note_share_redeem/secure.py": "9fefd66efd8f96da29f727e75b675eb759e359c81c89ec548139d5a28d9cf734",
+    "benchmark/cases/s09_note_share_redeem/vulnerable.py": "7d6a55c861f11e6120db83525ade2f856e0642c63cc0769830088357b99f01fb",
+    "benchmark/notes.py": "3e4032c4c04e88931993919a9dd2eefa37fc10c3bd03ff35947f121807361121",
+    "benchmark/policy.py": "2ff4acde43541eebcd22c5a053b6cea50b48198fe3073fd38d23aea45aa5e964",
+    "benchmark/support.py": "bb092417de9726ed597f2697f16d581ad746653ddb5cf8a2e6f3ae28e5486cd8"
+  }
+}
