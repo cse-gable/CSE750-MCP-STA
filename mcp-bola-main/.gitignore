@@ -5,3 +5,5 @@ __pycache__/
 .codeql/
 results/
 .lab/
+rules/codeql/.codeql/
+rules/codeql/codeql-pack.lock.yml

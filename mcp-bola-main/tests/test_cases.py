@@ -1,5 +1,7 @@
+import ast
 import asyncio
 import importlib
+import inspect
 import json
 from pathlib import Path
 import sys
@@ -10,6 +12,9 @@ from mcp.client.stdio import stdio_client
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = json.loads((ROOT / 'manifest.json').read_text())['cases']
+VARIANTS_PATH = ROOT / 'manifest_variants.json'
+VARIANT_CASES = json.loads(VARIANTS_PATH.read_text())['cases'] if VARIANTS_PATH.exists() else []
+ALL_CASES = CASES + VARIANT_CASES
 
 
 def denies(case, variant):
@@ -25,29 +30,35 @@ def expected_unauthorized(case, variant):
     return case['unauthorized_result']
 
 
-@pytest.mark.parametrize('case', CASES, ids=lambda c: c['id'])
+def call(handler, arguments):
+    """Invoke a tool handler directly, sync or async."""
+    result = handler(**arguments)
+    return asyncio.run(result) if inspect.iscoroutine(result) else result
+
+
+@pytest.mark.parametrize('case', ALL_CASES, ids=lambda c: c['id'])
 @pytest.mark.parametrize('variant', ['vulnerable', 'secure'])
 def test_policy(case, variant):
     module = importlib.import_module(case['variants'][variant]['module'])
     handler = getattr(module, case['function'])
     module.reset()
-    assert handler(**case['authorized_arguments']) == case['authorized_result']
+    assert call(handler, case['authorized_arguments']) == case['authorized_result']
     module.reset()
     before = module.snapshot()
     if denies(case, variant):
         with pytest.raises(PermissionError):
-            handler(**case['unauthorized_arguments'])
+            call(handler, case['unauthorized_arguments'])
         if variant == 'secure':
             assert module.snapshot() == before  # Denial must precede every mutation.
         else:
             assert module.snapshot() != before  # The denial came after the mutation landed.
     else:
-        assert handler(**case['unauthorized_arguments']) == expected_unauthorized(case, variant)
+        assert call(handler, case['unauthorized_arguments']) == expected_unauthorized(case, variant)
         if variant == 'vulnerable' and case.get('mutation'):
             assert module.snapshot() != before  # The unauthorized mutation landed.
 
 
-@pytest.mark.parametrize('case', CASES, ids=lambda c: c['id'])
+@pytest.mark.parametrize('case', ALL_CASES, ids=lambda c: c['id'])
 @pytest.mark.parametrize('variant', ['vulnerable', 'secure'])
 def test_real_stdio(case, variant):
     async def run():
@@ -69,31 +80,39 @@ def test_real_stdio(case, variant):
 
 
 def test_manifest_matches_source():
-    import ast
-    for case in CASES:
-        if case.get('arm', 'real') == 'real':
+    ids = {c['id'] for c in CASES}
+    for case in ALL_CASES:
+        arm = case.get('arm', 'real')
+        if arm == 'real':
             assert case['source']['type'] == 'real'
             assert case['source']['cve'].startswith('CVE-')
-        else:
+        elif arm == 'synthetic':
             assert case['source']['type'] == 'synthetic'
             assert case['source']['origin']
+        else:
+            assert arm == 'variant' and case['parent'] in ids and case['transform']
         for variant, metadata in case['variants'].items():
             path = ROOT / metadata['path']
             tree = ast.parse(path.read_text())
             function = next(n for n in tree.body
-                            if isinstance(n, ast.FunctionDef) and n.name == case['function'])
+                            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+                            and n.name == case['function'])
             assert function.lineno == metadata['function_start_line']
             assert function.end_lineno == metadata['function_end_line']
             assert metadata['expected_bola'] == (variant == 'vulnerable')
 
 
+def scaffolding(path, tool):
+    """Module AST minus the tool handler, its extracted helper and policy imports."""
+    tree = ast.parse(path.read_text())
+    keep = [n for n in tree.body
+            if not (isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name in (tool, f'_{tool}_impl'))
+            and not (isinstance(n, ast.ImportFrom) and n.module == 'benchmark.policy')]
+    return [ast.dump(n) for n in keep]
+
+
 def test_pairs_share_scaffolding():
     """A pair differs only inside the tool handler, so labels hinge on authorization logic."""
-    for case in CASES:
-        bodies = []
-        for metadata in case['variants'].values():
-            lines = (ROOT / metadata['path']).read_text().splitlines()
-            start, end = metadata['function_start_line'], metadata['function_end_line']
-            outside = lines[:start - 1] + lines[end:]
-            bodies.append([l for l in outside if not l.startswith('from benchmark.policy import')])
-        assert bodies[0] == bodies[1], case['id']
+    for case in ALL_CASES:
+        dumps = [scaffolding(ROOT / m['path'], case['function']) for m in case['variants'].values()]
+        assert dumps[0] == dumps[1], case['id']

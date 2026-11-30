@@ -1,0 +1,33 @@
+{
+  "frozen": "2026-11-30",
+  "unit": "case (vulnerable and secure variants always stay together)",
+  "note": "Custom rules were developed against the development cases only, then frozen before any held-out case or spelling variant was scanned with them. Spelling variants (benchmark/variants/) are evaluation-only for every configuration; a variant inherits its parent's split for per-split reporting. Lab-derived cases (SYN-S*) are in-distribution for the lab's own rules, so lab-rule results on them are reported separately and never treated as held-out evidence.",
+  "development": [
+    "SYN-S1",
+    "SYN-S2",
+    "SYN-S3",
+    "SYN-S4",
+    "SYN-S5",
+    "SYN-S6",
+    "SYN-S7",
+    "SYN-S9",
+    "SYN-G1",
+    "SYN-G3",
+    "SYN-G5"
+  ],
+  "held_out": [
+    "SYN-G2",
+    "SYN-G4",
+    "SYN-G6",
+    "SYN-G7",
+    "MCP-REAL-001",
+    "MCP-REAL-002",
+    "MCP-REAL-003",
+    "MCP-REAL-004",
+    "MCP-REAL-005"
+  ],
+  "frozen_rules": {
+    "rules/semgrep/mcp-bola-refined.yml": "bde9df74ce7075b51d926599b07f5e32db7df1e5d95fb2fe0614778319986f49",
+    "rules/codeql/McpBolaUnboundSelector.ql": "0a9ce2a50099215c79a5fcab2069d1deba4b17d0459b67fc34692cec16c368f1"
+  }
+}

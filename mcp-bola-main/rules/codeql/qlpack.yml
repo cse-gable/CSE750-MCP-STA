@@ -1,0 +1,5 @@
+name: nl-mcp-sta/mcp-bola-queries
+version: 0.1.0
+library: false
+dependencies:
+  codeql/python-all: 7.2.7

@@ -1,0 +1,218 @@
+rules:
+# Refined MCP-aware BOLA rules. Developed on the development split only
+# (split.json) and frozen before any held-out case or spelling variant was scanned.
+#
+# R1 (taint). A caller-controlled object selector, meaning an id-, key-, scope- or
+# filter-like parameter of an MCP tool, reaches a protected effect: a returned value
+# or a mutating store call. Guards are recognized by structure, not by name. A guard
+# must tie the object to the trusted principal (current_principal()) and run before
+# the effect. Guard forms come from the development cases, generalized only by
+# spelling (attribute vs. dict field, principal in a variable vs. inline):
+#   G-a  `if <object field> vs <principal field>: raise ...`
+#   G-b  `if <object field> vs <principal field>: <call taking the principal>`
+#   G-c  a standalone call taking both the principal and the object
+#   G-d  a read lookup or comprehension filter scoped by a principal field
+# Limitation: Semgrep OSS taint is intraprocedural. G-c assumes the callee enforces,
+# and a resolver helper's internal check is invisible.
+- id: mcp-bola-unbound-selector-reaches-effect
+  languages: [python]
+  severity: ERROR
+  message: >-
+    A caller-controlled object selector reaches a protected effect (disclosure or
+    mutation) without a check that binds the selected object to the trusted
+    principal before the effect. CWE-639/862.
+  mode: taint
+  pattern-sources:
+    - patterns:
+        - pattern-inside: |
+            @$MCP.tool(...)
+            def $TOOL(..., $P, ...):
+              ...
+        - focus-metavariable: $P
+        - metavariable-regex:
+            metavariable: $P
+            regex: (?i)^(.*_)?(ids?|keys?|grant|token|handle|scope|filter|org|tenant|owner|user)(_.*)?$
+  pattern-sanitizers:
+    # G-a / G-b with the principal held in a variable.
+    - by-side-effect: true
+      patterns:
+        - pattern-inside: |
+            $SESSION = current_principal()
+            ...
+        - pattern-either:
+            - pattern-inside: |
+                if $COND:
+                  ...
+                  raise $E(...)
+            - pattern-inside: |
+                if $COND:
+                  ...
+                  $GUARD(..., $SESSION, ...)
+        - metavariable-pattern:
+            metavariable: $COND
+            pattern: <... $SESSION.$ATTR ...>
+        - metavariable-pattern:
+            metavariable: $COND
+            pattern: <... $OBJ.$FIELD ...>
+        - focus-metavariable: $OBJ
+    - by-side-effect: true
+      patterns:
+        - pattern-inside: |
+            $SESSION = current_principal()
+            ...
+        - pattern-either:
+            - pattern-inside: |
+                if $COND:
+                  ...
+                  raise $E(...)
+            - pattern-inside: |
+                if $COND:
+                  ...
+                  $GUARD(..., $SESSION, ...)
+        - metavariable-pattern:
+            metavariable: $COND
+            pattern: <... $SESSION.$ATTR ...>
+        - metavariable-pattern:
+            metavariable: $COND
+            pattern: <... $OBJ[$KEY] ...>
+        - focus-metavariable: $OBJ
+    # G-a with the principal called inline.
+    - by-side-effect: true
+      patterns:
+        - pattern-inside: |
+            if $COND:
+              ...
+              raise $E(...)
+        - metavariable-pattern:
+            metavariable: $COND
+            pattern: <... current_principal() ...>
+        - metavariable-pattern:
+            metavariable: $COND
+            pattern: <... $OBJ.$FIELD ...>
+        - focus-metavariable: $OBJ
+    - by-side-effect: true
+      patterns:
+        - pattern-inside: |
+            if $COND:
+              ...
+              raise $E(...)
+        - metavariable-pattern:
+            metavariable: $COND
+            pattern: <... current_principal() ...>
+        - metavariable-pattern:
+            metavariable: $COND
+            pattern: <... $OBJ[$KEY] ...>
+        - focus-metavariable: $OBJ
+    # G-c: a standalone call that receives both the principal and the object.
+    - by-side-effect: true
+      patterns:
+        - pattern-inside: |
+            $SESSION = current_principal()
+            ...
+        - pattern: $GUARD(..., $SESSION, ..., $OBJ, ...)
+        - focus-metavariable: $OBJ
+    # G-d: read lookups and comprehension filters scoped by a principal field.
+    - patterns:
+        - pattern-inside: |
+            $SESSION = current_principal()
+            ...
+        - pattern-either:
+            - pattern: $STORE.$M(..., $SESSION.$ATTR, ...)
+            - pattern: $STORE.$M(..., $KW=$SESSION.$ATTR, ...)
+        - metavariable-regex:
+            metavariable: $M
+            regex: (?i)^(get|find|list|search|filter|filter_by|query|select|fetch|load|read)
+    - patterns:
+        - pattern-inside: |
+            $SESSION = current_principal()
+            ...
+        - pattern-either:
+            - pattern: '[$X for $Y in $Z if <... $SESSION.$ATTR ...>]'
+            - pattern: '($X for $Y in $Z if <... $SESSION.$ATTR ...>)'
+  pattern-sinks:
+    - patterns:
+        - pattern-inside: |
+            @$MCP.tool(...)
+            def $TOOL(...):
+              ...
+        - pattern: return $VALUE
+        - focus-metavariable: $VALUE
+    - patterns:
+        - pattern: $STORE.$MUT(...)
+        - metavariable-regex:
+            metavariable: $MUT
+            regex: (?i)^(delete|remove|update|cancel|create|insert|save|set|write|pop|purge)
+    - patterns:
+        - pattern: $C[$K][$J] = $V
+        - focus-metavariable: $K
+  metadata:
+    cwe: [CWE-639, CWE-862]
+    category: security
+    confidence: MEDIUM
+
+# R2: a batch of caller-supplied selectors is resolved with a comprehension
+# (Semgrep taint does not follow comprehension variables), and the tool never
+# scopes what it returns by a principal field.
+- id: mcp-bola-batch-resolve-without-principal-filter
+  languages: [python]
+  severity: ERROR
+  message: >-
+    A batch of caller-supplied ids is resolved and returned without filtering the
+    results to the trusted principal. CWE-862.
+  patterns:
+    - pattern-inside: |
+        @$MCP.tool(...)
+        def $TOOL(..., $P, ...):
+          ...
+    - pattern-either:
+        - pattern: '[$STORE.$GET($X) for $X in $P]'
+        - pattern: '($STORE.$GET($X) for $X in $P)'
+    - pattern-not-inside: |
+        $SESSION = current_principal()
+        ...
+        $R = [$STORE.$GET($X) for $X in $P]
+        ...
+        return <... $SESSION.$ATTR ...>
+  metadata:
+    cwe: [CWE-862]
+    category: security
+    confidence: MEDIUM
+
+# R3: a wildcard/sentinel value on a caller-controlled selector widens the result
+# inside a branch that makes no principal-bound call before returning.
+- id: mcp-bola-wildcard-selector-without-principal-check
+  languages: [python]
+  severity: ERROR
+  message: >-
+    A sentinel value ("*", "all") on a caller-controlled selector widens the result
+    without a role or principal check in that branch. CWE-639.
+  patterns:
+    - pattern-inside: |
+        @$MCP.tool(...)
+        def $TOOL(..., $P, ...):
+          ...
+    - pattern-either:
+        - pattern: |
+            if <... $P == "*" ...>:
+              ...
+              return $WIDE
+        - pattern: |
+            if <... $P == "all" ...>:
+              ...
+              return $WIDE
+    - pattern-not: |
+        if $C:
+          ...
+          $GUARD(..., current_principal(), ...)
+          ...
+    - pattern-not-inside: |
+        $SESSION = current_principal()
+        ...
+        if $C:
+          ...
+          $GUARD(..., $SESSION, ...)
+          ...
+  metadata:
+    cwe: [CWE-639]
+    category: security
+    confidence: MEDIUM
