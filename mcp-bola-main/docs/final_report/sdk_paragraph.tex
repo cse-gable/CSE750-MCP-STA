@@ -1,16 +1,10 @@
 We scanned the MCP Python SDK at v1.27.1 (vulnerable to CVE-2026-52869 and
-CVE-2026-52870) and at v1.27.2 (fixed): about 20.5k lines of library code plus 80
-example tool functions. No BOLA-oriented configuration (the lab rules, our Semgrep
-rules, or our CodeQL query) raised an alert on either version. Stock CodeQL raised
-none, and \texttt{-{}-config=auto} raised the same three unrelated alerts (dynamic
-imports, \texttt{shell=True}) on both. The silence on 80 real tools is weak evidence
-of precision, because only two of them take a selector-like parameter and neither
-uses it to reach an effect. The missed fix matters more. Both advisories live in
-transport and task-management code. There, the selector is a session id read from an
-HTTP header or a task id resolved by a framework handler, and the principal is the
-transport session. Neither is a decorated tool's parameter or
-\texttt{current\_principal()}. No configuration models that boundary, so the real fix
-is invisible to all of them. Our reproductions REAL-001 and REAL-002, which move the
-selector into a tool argument, are found by both refined detectors. The gap is
-therefore in \emph{source and principal modeling}, not in guard reasoning. Closing it
-requires framework models of where session identity originates.
+CVE-2026-52870) and v1.27.2 (fixed): about 20.5k lines plus 80 example tools. No
+BOLA-oriented configuration raised an alert on either version, and the generic ones
+raised only unrelated alerts. Both advisories live in transport and task-management
+code, where the selector is a session id from an HTTP header or a task id resolved by
+a framework handler, and the principal is the transport session. No configuration
+models that boundary, so the real fix is invisible to all of them. Our reproductions
+REAL-001 and REAL-002, which move the selector into a tool argument, are found by both
+refined detectors. The gap is in \emph{source and principal modeling}, not in guard
+reasoning.

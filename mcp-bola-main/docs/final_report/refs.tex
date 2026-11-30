@@ -1,7 +1,8 @@
-{\small
-\begin{thebibliography}{99}\setlength{\itemsep}{1pt}\raggedright
-\bibitem{owasp-api} OWASP Foundation. API1:2023 Broken Object Level Authorization. \emph{OWASP API Security Top 10}, 2023. \url{https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/}
-\bibitem{mcp-announce} Anthropic. Introducing the Model Context Protocol. Nov.~25, 2024. \url{https://www.anthropic.com/news/model-context-protocol}
+{\footnotesize
+\begin{multicols}{2}
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\raggedright
+\bibitem{owasp-api} OWASP Foundation. API1:2023 Broken Object Level Authorization. \emph{OWASP API Security Top 10}, 2023.
+\bibitem{mcp-announce} Anthropic. Introducing the Model Context Protocol. Nov.~25, 2024.
 \bibitem{mcp-spec} Model Context Protocol. Specification, revision 2025-11-25. \url{https://modelcontextprotocol.io/specification/2025-11-25}
 \bibitem{hou2025} X.~Hou, Y.~Zhao, S.~Wang, and H.~Wang. Model Context Protocol (MCP): Landscape, Security Threats, and Future Research Directions. arXiv:2503.23278, 2025.
 \bibitem{radosevich2025} B.~Radosevich and J.~Halloran. MCP Safety Audit: LLMs with the Model Context Protocol Allow Major Security Exploits. arXiv:2504.03767, 2025.
@@ -22,8 +23,9 @@
 \bibitem{statfier} H.~Zhang, Y.~Pei, J.~Chen, and S.~H.~Tan. Statfier: Automated Testing of Static Analyzers via Semantic-Preserving Program Transformations. In \emph{ESEC/FSE 2023}, pp.~237--249. ACM, 2023.
 \bibitem{cui2024} H.~Cui, M.~Xie, T.~Su, C.~Zhang, and S.~H.~Tan. An Empirical Study of False Negatives and Positives of Static Code Analyzers From the Perspective of Historical Issues. arXiv:2408.13855, 2024.
 \bibitem{lab} WRG-11. MCP Object-Authz Lab (MIT), commit 90781b2. \url{https://github.com/WRG-11/mcp-objauthz-lab}
-\bibitem{ghsa-52869} GitHub Advisory GHSA-jpw9-pfvf-9f58 (CVE-2026-52869): MCP Python SDK HTTP transports serve session requests without verifying the authenticated principal. Fixed in 1.27.2.
-\bibitem{ghsa-52870} GitHub Advisory GHSA-hvrp-rf83-w775 (CVE-2026-52870): MCP Python SDK experimental task handlers allow any client to access and cancel other clients' tasks. Fixed in 1.27.2.
-\bibitem{other-cves} CVE-2026-16496 (Terraform MCP Server, NVD); CVE-2026-108586 (\texttt{@1mcp/agent}, VulnCheck); CVE-2026-55604 (deepseek-mcp-server, GHSA-fh3r-g96v-f578).
-\bibitem{artifact} Team NL-MCP-STA. Benchmark, rules and evaluation scripts. \url{https://github.com/cse-gable/CSE750-MCP-STA}
-\end{thebibliography}}
+\bibitem{ghsa-52869} GHSA-jpw9-pfvf-9f58 (CVE-2026-52869): MCP Python SDK HTTP session requests not bound to the principal. Fixed in 1.27.2.
+\bibitem{ghsa-52870} GHSA-hvrp-rf83-w775 (CVE-2026-52870): MCP Python SDK tasks accessible to other clients. Fixed in 1.27.2.
+\bibitem{other-cves} CVE-2026-16496 (Terraform MCP); CVE-2026-108586 (\texttt{@1mcp/agent}); CVE-2026-55604 (deepseek-mcp-server).
+\bibitem{artifact} Team NL-MCP-STA. Artifacts. \url{https://github.com/cse-gable/CSE750-MCP-STA}
+\end{thebibliography}
+\end{multicols}}
