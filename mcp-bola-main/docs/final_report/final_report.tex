@@ -34,27 +34,26 @@ Authorization in MCP Servers? An Empirical Study\\[4pt]
 \begin{abstract}
 \noindent
 Model Context Protocol (MCP) servers expose tools that agents call with
-caller-chosen arguments, and many of those arguments select server-side objects.
-When a tool acts on the selected object without checking that the caller may do
-so, it has a broken object-level authorization (BOLA) vulnerability. We ask whether
-static analysis finds this bug class in Python MCP servers. To answer, we built a
-behaviorally validated benchmark: 20 vulnerable/secure pairs, 5 reproducing
-published MCP advisories and 15 synthetic, plus 90 generated pairs that rewrite each
-handler's spelling without changing its behavior. Stock CodeQL and Semgrep's
-registry rules raise no alerts at all. An existing MCP-aware Semgrep rule set finds
-5 of 8 bugs in ports of the scenarios it was written for, but 0 of 9 held-out bugs,
-and it recognizes guards by name. We then wrote two refined detectors on a frozen
-development split. They are a structural Semgrep taint rule set and an
-interprocedural CodeQL query whose guards must bind the object to the trusted
-principal and dominate the effect. On held-out cases they find 6/9 (one false
-positive) and 7/9 (none) bugs. Under the spelling rewrites, the CodeQL query keeps
-its verdict on 85 of 90 pairs, against 66 for the Semgrep rules. The remaining
-misses are implicit flows, where the selector decides \emph{which} data is returned
-rather than \emph{whose}. A field study on 366 open-source MCP servers (47M lines)
-shows that these results do not transfer. In a stratified random sample of 60
-alerts, 4 were real BOLAs (6.7\%, 95\% CI 2.6--15.9\%), and a published MCP BOLA CVE
-went undetected. The main causes are principals the detectors do not recognize and
-servers that have only one principal.
+caller-chosen arguments, many of which select server-side objects. A tool that acts
+on the selected object without checking that the caller may do so has a broken
+object-level authorization (BOLA) vulnerability. We ask whether static analysis
+finds BOLA in Python MCP servers. On a behaviorally validated benchmark of 20
+vulnerable/secure pairs (5 reproducing published advisories) plus 90
+behavior-preserving rewrites, stock CodeQL and Semgrep raise no alerts, and an
+existing MCP-aware rule set finds 0 of 9 held-out bugs because it recognizes guards
+by name. Two refined detectors that require a guard to bind the object to the
+trusted principal and dominate the effect find 6/9 and 7/9; the CodeQL query has no
+false positive and keeps its verdict on 94\% of rewrites. On 366 open-source MCP
+servers (47M lines), however, only 4 of 60 sampled alerts are real BOLAs (6.7\%,
+95\% CI 2.6--15.9\%), and two real vulnerability fixes go undetected. The benchmark
+had hidden two things: a specification (who the principal is, whether there is more
+than one, where requests enter) and the forms real guards take. Supplying a
+per-repository specification, written by an LLM without access to labels, cuts the
+median alerts per repository from 192 to 29, keeps every true positive, raises
+precision to 11\%, and lets the CodeQL query separate both real vulnerable/fixed
+pairs. Guards written as owner-scoped queries and resolver helpers remain the
+binding limit. \textcolor{red}{The field study also found three previously
+unreported BOLAs, which we are disclosing.}
 \end{abstract}
 
 % ===========================================================================
@@ -89,7 +88,19 @@ We study three research questions:
         statically, and why do the existing configurations fail?
   \item[\RQ3] To what extent can MCP-aware configurations be refined to improve
         detection, and how robust are the refinements?
+  \item[\RQ4] Do the benchmark results transfer to open-source MCP servers, and if
+        not, what limits them?
 \end{description}
+
+\noindent Our answers point to one lesson: \emph{a benchmark that supplies the
+specification also hides what real code lacks.} Told who the principal is, that
+there are several, and where requests enter, a query that checks the guard relation
+finds 7 of 9 held-out bugs with no false positive. Real servers state none of this
+and write guards in other forms, and precision falls to about 7\%. Supplying the
+facts per repository cuts the median alerts per repository from 192 to 29 without
+losing a true positive and lets the CodeQL query separate both real vulnerable/fixed
+pairs (\S\ref{sec:spec}); guards written as owner-scoped queries or resolver helpers
+now bound precision.
 
 \noindent\textbf{Contributions.}
 (1)~A Python MCP BOLA benchmark of 20 vulnerable/secure pairs in three strata
@@ -103,8 +114,11 @@ MCP-aware rule set, with an analysis of why they fail (\S\ref{sec:rq1}--\ref{sec
 (4)~Two refined detectors, a Semgrep taint rule set and an interprocedural CodeQL
 query, developed on a frozen split and evaluated on held-out cases, real SDK code,
 and the variants (\S\ref{sec:rq3}).
-(5)~A field study on 366 open-source MCP servers that measures real-world precision
-and explains the gap (\S\ref{sec:field}). All artifacts are public~\cite{artifact}.
+(5)~A field study on 366 open-source MCP servers that measures real-world precision,
+explains the gap, and tests supplying a per-repository specification
+(\S\ref{sec:field}). \textcolor{red}{It found three previously unreported BOLAs,
+which we are disclosing to their maintainers.} All artifacts are
+public~\cite{artifact}.
 
 % ===========================================================================
 \section{Background}
@@ -115,7 +129,7 @@ input schema, and its return value is serialized to the client. The client contr
 every argument. Identity, in contrast, should come from server-side context
 established by the transport or an authorization layer, never from a tool argument.
 
-\paragraph{The property.} Following our design document, let $u$ be the
+\paragraph{The property.} Let $u$ be the
 authenticated principal, $o$ the selected object, and $a$ the action. A tool is
 secure when every reachable protected effect satisfies
 $\mathit{effect}(u,o,a) \Rightarrow \mathit{allow}(u,o,a)$, where effects include
@@ -126,47 +140,34 @@ about the same object, (iii)~prevents the effect when it fails, and (iv)~runs be
 the effect. A login check, an input validator, or a guard with a reassuring name
 satisfies none of these by itself.
 
-\paragraph{Static analyzers.} Semgrep matches syntactic patterns and offers an
-intraprocedural taint mode with sources, sinks and sanitizers~\cite{semgrep-taint}.
-CodeQL queries a relational representation of the code~\cite{avgustinov2016}; its
-Python library provides interprocedural taint tracking with barriers and control-flow
-dominance~\cite{codeql-python}. Property (iv) is a dominance question and (ii) a
-data-flow question, so we expected CodeQL to fit better.
+\paragraph{Static analyzers.} Semgrep matches syntactic patterns and offers
+intraprocedural taint mode~\cite{semgrep-taint}. CodeQL~\cite{avgustinov2016} offers
+interprocedural taint tracking with barriers and dominance~\cite{codeql-python},
+which fit properties (ii) and (iv).
 
 % ===========================================================================
 \section{Related Work}
 
-\paragraph{Access-control bugs in web applications.} Detecting missing authorization
-statically has a long history in web applications. Nemesis~\cite{dalton2009}
-enforced authentication and access-control policies with dynamic information-flow
-tracking. RoleCast~\cite{son2011} inferred, without a specification, which checks
-each role's code paths perform, and reported paths that skip a check its peers
-perform. FixMeUp~\cite{son2013} repaired such omissions from a template of the
-correct check. MACE~\cite{monshizadeh2014} found privilege-escalation bugs by
-checking that the authorization context in which a resource is accessed is
-consistent across the application. These systems share our core difficulty: the
-analysis must know what counts as a check, and they inferred it from consistency
-across paths. MCP servers have few tools and few paths to compare, which motivates
-our explicit principal-binding definition of a guard instead.
+\paragraph{Access control in web applications.} Nemesis~\cite{dalton2009} enforced
+access-control policies with dynamic information flow. RoleCast~\cite{son2011}
+inferred which checks each role's paths perform and reported paths that skip one;
+FixMeUp~\cite{son2013} repaired such omissions, and MACE~\cite{monshizadeh2014}
+checked that resources are accessed under a consistent authorization context. All
+must know what counts as a check, and infer it from consistency across paths. MCP
+servers have too few tools to compare, so we define a guard by principal binding.
 
-\paragraph{MCP security.} Work on MCP security has mostly concerned the agent side:
-tool poisoning, prompt injection, and credential exposure~\cite{hou2025,radosevich2025}.
-MCPSecBench~\cite{mcpsecbench} benchmarks attacks across hosts, clients and servers,
-and Hasan et al.\ study 1,899 MCP servers with general-purpose
-tools~\cite{hasan2025}. To our knowledge, no prior work
-evaluates static detection of \emph{server-side object authorization} in MCP tools.
-The closest artifact is a vulnerable-by-design lab with accompanying Semgrep
-rules~\cite{lab}, which we adopt as the existing MCP-aware baseline.
-
-\paragraph{Evaluating static analyzers.} Habib and Pradel found that three popular
-bug detectors together miss most real-world bugs~\cite{habib2018}. Johnson et al.\
-and Sadowski et al.\ identify false positives and unclear reports as the main
-barriers to adoption~\cite{johnson2013,sadowski2018}. Synthetic suites such as
+\paragraph{MCP security and analyzer evaluation.} MCP security work has mostly
+concerned the agent side: tool poisoning, prompt injection and credential
+exposure~\cite{hou2025,radosevich2025,mcpsecbench}; Hasan et al.\ study 1,899 MCP
+servers~\cite{hasan2025}. We know of no prior evaluation of static detection of
+server-side object authorization in MCP tools; the closest artifact is a
+vulnerable-by-design lab with Semgrep rules~\cite{lab}, our MCP-aware baseline.
+Habib and Pradel found that popular bug detectors miss most real bugs~\cite{habib2018},
+and false positives are the main barrier to adoption~\cite{johnson2013,sadowski2018}.
 Juliet~\cite{juliet} and the OWASP Benchmark~\cite{owasp-benchmark} provide labeled
-vulnerable/secure pairs at scale, but not for authorization in agent tooling.
-Statfier~\cite{statfier} tests analyzers with semantics-preserving transformations,
-and Cui et al.\ catalogue the root causes of analyzer errors~\cite{cui2024}. We use
-such transformations as an \emph{evaluation axis}: how often a verdict survives.
+pairs, but not for agent tooling. Like Statfier~\cite{statfier} and Cui et
+al.~\cite{cui2024}, we use semantics-preserving transformations, here as an
+evaluation axis.
 
 % ===========================================================================
 \section{Benchmark}
@@ -174,29 +175,23 @@ such transformations as an \emph{evaluation axis}: how often a verdict survives.
 
 \paragraph{Trust model and harness.} Each case is a pair of single-tool FastMCP
 servers (\texttt{mcp} 1.30.0) whose variants differ \emph{only} inside the tool
-handler. A test compares the ASTs of the two variants with the handler removed. A
-trusted launcher binds the process to principal Alice in tenant \texttt{red}, and
-\texttt{current\_principal()} is the only source of identity. \texttt{manifest.json}
-records each case's provenance, CWE, argument sets and expected results.
+handler (checked by comparing ASTs). A trusted launcher binds the process to
+principal Alice in tenant \texttt{red}; \texttt{current\_principal()} is the only
+source of identity.
 
-\paragraph{Behavioral labels.} Labels are not asserted; they are executed. For every
-variant, the test suite performs a permitted access and a cross-tenant attempt, both
-by direct call and over a real MCP \texttt{initialize}/\texttt{tools/list}/\texttt{tools/call}
-session over stdio. A secure variant must either \emph{deny} (error, store
-unchanged) or \emph{withhold} (return only the caller's data, the way several real
-fixes ignore a caller-supplied scope). A vulnerable variant must disclose the other
-tenant's data or apply the mutation. All 445 tests pass.
+\paragraph{Behavioral labels.} Labels are executed, not asserted. For every variant,
+the test suite performs a permitted access and a cross-tenant attempt, by direct
+call and over a real MCP stdio session. A secure variant must \emph{deny} or
+\emph{withhold} (return only the caller's data); a vulnerable one must disclose the
+other tenant's data or apply the mutation. All 445 tests pass.
 
 \paragraph{Strata.} Table~\ref{tab:corpus} summarizes the three original strata.
-\emph{Real-CVE} cases reproduce the mechanism of five published advisories in
-Python. Two come from the MCP Python SDK itself; three come from Go/Node servers and
-were re-expressed in Python. \emph{Lab ports} are hand translations of eight
-TypeScript scenarios from an MCP authorization lab~\cite{lab}. They deliberately
-keep the guard names and Python spellings that the lab's own Semgrep rules target,
-so they are in-distribution for those rules. \emph{Guard-pattern} cases are original:
-their vulnerable variants \emph{contain} a check that fails one of properties
-(i)--(iv). Several of them still \texttt{raise PermissionError}, so the mere presence
-of a check cannot separate a pair.
+\emph{Real-CVE} cases reproduce five published advisories in Python (two from the
+MCP Python SDK, three re-expressed from Go/Node servers). \emph{Lab ports} translate
+eight TypeScript scenarios of an MCP authorization lab~\cite{lab}, keeping the guard
+names its Semgrep rules target. \emph{Guard-pattern} cases are original: their
+vulnerable variants \emph{contain} a check that fails one of properties (i)--(iv),
+often one that still raises, so the presence of a check cannot separate a pair.
 
 \begin{table}[t]
 \centering\small
@@ -213,14 +208,12 @@ Guard patterns & 7 & Guard in a helper whose name lies (G1); boolean check resul
 \label{tab:corpus}
 \end{table}
 
-\paragraph{Spelling variants.}\label{sec:variants} \texttt{make\_variants.py}
-applies five AST rewrites to every pair, identically to both variants: importing
-guard helpers under neutral names (\emph{rename\_guards}, applicable to 10 pairs);
-moving the handler body into a private helper (\emph{extract\_helper});
-declaring the tool \texttt{async} (\emph{async\_tool}); reading every argument
-through a local dictionary (\emph{request\_dict}); and returning results through an
-identity \texttt{ok()} wrapper (\emph{wrap\_result}). This yields 90 variant pairs.
-The rewrites preserve behavior; the test suite re-validates every variant's label.
+\paragraph{Spelling variants.}\label{sec:variants} Five AST rewrites, applied
+identically to both variants, yield 90 pairs: neutral names for guard helpers
+(\emph{rename\_guards}, 10 pairs), the body moved into a helper
+(\emph{extract\_helper}), an \texttt{async} tool, arguments read through a local
+dict, and results returned through an identity wrapper. The test suite re-validates
+every variant's label.
 
 \paragraph{Split.} Before writing any rule, we froze a grouped split
 (\texttt{split.json}). The \emph{development} set is all eight lab ports plus G1, G3
@@ -256,33 +249,22 @@ which Semgrep taint does not propagate into. R3 handles a \texttt{"*"}/\texttt{"
 sentinel that widens a result in a branch without a principal-bound call.
 
 \paragraph{Refined CodeQL query (ours).} The query uses the same sources and sinks
-in a global taint configuration. It adds what Semgrep OSS cannot express:
-\begin{itemize}
-  \item \emph{Interprocedural guards.} A standalone call counts as a guard only if it
-        takes a principal-derived argument and the object, and its callee (resolved
-        through import aliases) can raise, directly or transitively.
-  \item \emph{Dominance.} Uses of the object are barriers only when the guard's
-        control-flow node strictly dominates them. For an \texttt{if}-guard, they
-        must be dominated by a test that mentions the principal and the object, and
-        the then-branch must raise or run a raising principal check. A positive
-        equality filter protects the blocks it controls.
-  \item \emph{Principal tracking.} Through local flow from
-        \texttt{current\_principal()}, including into comprehension scopes.
-  \item \emph{Call summaries.} Library calls are summarized as propagating taint from
-        arguments and receivers to results, except calls to functions that
-        themselves contain a guard. Those are analyzed through, so their internal
-        checks apply.
-\end{itemize}
-On the development set, the Semgrep rules took two drafts and the CodeQL query one
-revision.
+in a global taint configuration, and adds what Semgrep OSS cannot express.
+\emph{Interprocedural guards:} a standalone call is a guard only if it takes a
+principal-derived argument and the object, and its callee can raise, directly or
+transitively. \emph{Dominance:} uses of the object are barriers only when strictly
+dominated by such a call, or by an \texttt{if} whose test mentions principal and
+object and whose then-branch raises; a positive equality filter protects the blocks
+it controls. \emph{Principal tracking:} local flow from
+\texttt{current\_principal()}, also into comprehensions. \emph{Call summaries:}
+calls propagate taint from arguments to results, except calls to functions that
+contain a guard, which are analyzed through. On the development set, the Semgrep
+rules took two drafts and the CodeQL query one revision.
 
-\paragraph{Scoring.} A detection is any alert from the configuration on a variant's
-file. The scoring unit is a vulnerable or secure \emph{file}: TP is a flagged
-vulnerable variant, FP a flagged secure one. We count every rule in each
-configuration, so any alert from a generic suite would count as a BOLA claim. None
-occurred. We report strata separately, give Wilson 95\% intervals for recall, and
-report \emph{stability}: the share of variant pairs whose (vulnerable flagged,
-secure flagged) verdict equals the parent's. All runs are scripted and archived.
+\paragraph{Scoring.} The unit is a variant \emph{file}: TP is a flagged vulnerable
+variant, FP a flagged secure one, counting every rule of a configuration. We give
+Wilson 95\% intervals and \emph{stability}: the share of variant pairs whose verdict
+equals the parent's.
 
 % ===========================================================================
 \section{Results}
@@ -358,16 +340,14 @@ requires the guard to lie between the fetch and the mutation.
 We find four failure mechanisms. Each is supported by specific cases and, where a
 rewrite applies, by the variants.
 
-\paragraph{(1) Guards recognized by name.} When guard helpers are imported under
-neutral names, the lab rules report three secure variants as vulnerable (S1, S5,
-G5). Correct code becomes an alert purely because a function was renamed. Across all
-rewrites, the lab rules change verdict on 9 of 90 pairs, in both directions.
+\paragraph{(1) Guards recognized by name.} With guard helpers imported under neutral
+names, the lab rules report three secure variants as vulnerable (S1, S5, G5); across
+all rewrites they change verdict on 9 of 90 pairs, in both directions.
 
-\paragraph{(2) Matching on spelling, not semantics.} REAL-001 reads
-\texttt{SESSIONS[session\_id]}. The lab's rule expects a \texttt{store.get\_*()}
-call and a \texttt{return ok(\ldots)}, and it fires once the handler is rewritten
-that way. More generally, every real-CVE reproduction uses dictionary stores, a
-spelling the existing rules never anticipated, and the lab rules miss all of them.
+\paragraph{(2) Spelling, not semantics.} REAL-001 reads
+\texttt{SESSIONS[session\_id]}; the lab's rule expects \texttt{store.get\_*()} and
+\texttt{return ok(\ldots)}, and fires once the handler is rewritten that way. Every
+real-CVE reproduction uses dictionary stores, and the lab rules miss all of them.
 
 \paragraph{(3) Intraprocedural reasoning.} Semgrep's taint analysis does not look
 into callees. Our Semgrep rules therefore cannot see the check inside
@@ -389,31 +369,53 @@ the CodeQL query misses all three. Our Semgrep R3 pattern catches the two sentin
 cases (S4, REAL-005) because it encodes the shape directly. The negated filter
 (REAL-004) evades every configuration.
 
+\paragraph{(5) What the benchmark supplies.} Mechanisms (1)--(4) are failures of
+reasoning that the refined detectors mostly fix. Two more gaps are invisible on the
+benchmark because it fills them in: a \emph{specification} of the deployment (who
+the principal is, whether there is more than one, where requests enter), and a
+\emph{vocabulary} of guard forms limited to the two shapes its cases use.
+Table~\ref{tab:facts} lists both with the field evidence of \S\ref{sec:field}.
+
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}Xc>{\raggedright\arraybackslash}p{1.65cm}@{}}
+\toprule
+What real code must supply & Benchmark & Open-source servers & FPs & With spec \\
+\midrule
+A second principal & Always two tenants & 21 of the 51 sampled servers are stdio, local or single-credential & 19 & $-18$ \\
+The principal; the entry points & \texttt{current\_\allowbreak principal()}; \texttt{@mcp.tool} & Tokens, claims, \texttt{ContextVar}s; resource handlers, the low-level API & -- & recall 0/2\,$\to$\,2/2 \\
+How a guard is written & \texttt{if}\ldots\texttt{raise}; scoped \texttt{get} & Owner-scoped ORM/SQL queries, resolver helpers, dead code & 23 & $-1$ \\
+What is owned; who enforces & Owned fixtures; the server & Public data, test values; upstream APIs & 14 & $-6$ \\
+\bottomrule
+\end{tabularx}
+\caption{What the benchmark supplies and real servers do not. ``FPs'' splits the 56
+false positives of the field sample; ``With spec'' is the change when a
+per-repository specification is supplied (\S\ref{sec:spec}). Nine of the 23
+guarded FPs come from the lab rules, which take no specification.}
+\label{tab:facts}
+\end{table}
+
 \subsection{RQ3: Refined detectors}
 \label{sec:rq3}
 
 \paragraph{Held-out accuracy.} On cases never seen during rule development, the
 refined Semgrep rules found 6 of 9 bugs with one false positive, and the CodeQL query
-found 7 of 9 with none; all three baselines found 0 of 9. Semgrep misses G2 (the
-intraprocedural assumption above) and G6, where the G-c sanitizer matched
-\texttt{can\_access(session, note)} inside the \emph{condition} of a logging-only
-branch; removing G-c alone makes G6 detected. Its false positive, REAL-003-secure,
-compares the selector itself with a principal-derived value, a guard form absent
-from development. CodeQL's two misses (REAL-004, REAL-005) are the implicit flows of
-mechanism (4). The intervals are wide (35--88\% and 45--94\%), so on recall alone
-the detectors are indistinguishable, but every CodeQL miss falls into one explained
-class and it had no false positives in any stratum.
+7 of 9 with none; all baselines found 0. Semgrep misses G2 (mechanism 3) and G6,
+where the G-c sanitizer matched a check inside the \emph{condition} of a
+logging-only branch. Its false positive, REAL-003-secure, compares the selector
+itself with a principal-derived value, a guard form absent from development.
+CodeQL's two misses are the implicit flows of mechanism (4). The intervals are wide
+(35--88\% and 45--94\%), but every CodeQL miss falls into one explained class and it
+had no false positives in any stratum.
 
 \paragraph{Robustness.} Across the 90 rewritten pairs, the CodeQL query keeps its
 verdict on 85 (94\%), against 66 for the refined Semgrep rules and 81 for the lab
-rules. The lab rules' high stability comes largely from rarely firing at all (30/90
-bugs found). The CodeQL query's five flips are all \emph{extract\_helper} false
-positives on secure variants whose protection is not a raising guard: an ignored
-parameter (S2, S6), a principal-scoped query (S7), a filter (S3), or a guard two
-calls deep (G1). Our call summary propagates through any callee that lacks a
-recognized guard, so the protection is lost. This is fixable, but the rules were
-frozen. Adding the lab rules to ours added no held-out detections and six variant
-false positives.
+rules, which are stable largely because they rarely fire (30/90 bugs). The CodeQL
+query's five flips are all \emph{extract\_helper} false positives on secure variants
+protected by something other than a raising guard (an ignored parameter, a scoped
+query, a filter, a guard two calls deep): the call summary propagates through any
+callee without a recognized guard. Adding the lab rules to ours added no held-out
+detections and six variant false positives.
 
 \paragraph{Upstream SDK case study.}\input{sdk_paragraph}
 
@@ -422,24 +424,29 @@ false positives.
 % ===========================================================================
 \section{Discussion}
 
-\paragraph{A guard is a relation, not a name.} The existing MCP-aware rules look
-for ``a fetch without \texttt{require\_org\_access}''. That is precise on its home
-turf but fails in both directions once names change. Encoding the \emph{relation},
-a check that binds the object to the trusted principal and dominates the effect,
-works on the benchmark. The field study adds the caveat: the relation is only as
-good as the detector's knowledge of who the principal is.
+\paragraph{Specification and vocabulary.} The existing MCP-aware rules look for
+``a fetch without \texttt{require\_org\_access}'', which fails in both directions
+once names change. Encoding the \emph{relation} instead, a check that binds the
+object to the trusted principal and dominates the effect, works on the benchmark.
+But the relation has free variables (the principal, the set of principals, the
+entry points) that a benchmark binds silently and real code leaves implicit. Stating
+them is cheap and pays off: facts written by a model that never saw a label cut the
+median alert count by 85\% and turned both missed real fixes into detections. What
+facts cannot fix is the vocabulary of guards. Real servers enforce ownership in
+query predicates and in resolvers that return an already-checked object, and a
+detector must model those as barriers. Both gaps are invisible on hand-written cases
+that use one principal accessor and two guard shapes. The practical consequence is a
+division of labor, as in taint analysis, where sources and sinks are configured
+rather than inferred: a developer or a model states the facts, and static analysis
+checks the relation.
 
 \paragraph{Two complementary analyses are needed.} Data-flow detectors capture
-``whose object is this?'' bugs. They cannot capture ``which objects does the selector
-widen to?'' bugs (wildcards, enumeration, negated filters), which live in control
-dependence and need explicit models, as our R3 rule provides.
+``whose object is this?'' bugs, but not ``which objects does the selector widen
+to?'' bugs (wildcards, negated filters), which need explicit models such as R3.
 
-\paragraph{Benchmarks should be paired with field data.} Rewrites changed the
-Semgrep rules' verdict on a quarter of the pairs, and real code cut both detectors'
-precision to about 7\%. False positives are the cost that drives developers away
-from static analysis~\cite{johnson2013,sadowski2018}, and neither effect is visible
-on hand-written cases alone. Authorization-detector evaluations should report
-stability under rewrites and precision on sampled real alerts.
+\paragraph{Benchmarks need field data.} Neither the rewrite instability nor the
+field precision is visible on hand-written cases alone. Authorization-detector
+evaluations should report both.
 
 % ===========================================================================
 \section{Threats to Validity}
@@ -454,18 +461,21 @@ stated trust model and in-memory fixtures.
 single-tool files. Selector sources use a parameter-name heuristic, so a selector
 named \texttt{q} or \texttt{path} would be missed.
 
-\paragraph{External.} The benchmark is small (20 pairs, 9 held-out bugs) and
-minimal. The real-CVE arm reproduces mechanisms, not upstream code, and three of its
-advisories come from Go or TypeScript servers. The field study confirms that results
-differ on real code. The variants test robustness only to the five rewrites we
-implemented.
+\paragraph{External.} The benchmark is small (20 pairs, 9 held-out bugs); its
+real-CVE arm reproduces mechanisms, three from Go or TypeScript servers, and the
+variants cover five rewrites.
 
 \paragraph{Field study.} The 637 censused repositories are the most relevant of
 7,012 by search ranking, not a random sample of all MCP servers. Field labels were
 produced by LLM agents following a written rubric and reading the source at the
-scanned commit. \textcolor{red}{The authors re-checked the four positives and ten
-negatives.} A 60-alert sample gives wide intervals, and recall on real fixes rests on
-two cases.
+scanned commit. \textcolor{red}{To measure that procedure, the authors independently
+re-labelled 14 of the 60 alerts (all four positives and ten negatives spanning all four causes) and
+agreed with the agents on N of 14.} A 60-alert sample gives wide intervals, and
+recall on real fixes rests on two cases. The specification study reuses the same
+60 alerts and was designed after seeing their false-positive causes, so it supports
+the explanation rather than estimating precision on fresh data. Its specifications
+were written by LLM agents without access to alerts or labels and used as written;
+some name helper parameters that also carry caller-chosen values.
 
 \paragraph{Reliability.} Tool versions, rule hashes, SARIF outputs, source hashes and
 \texttt{-{}-config=auto}'s resolved rule IDs are archived.
@@ -473,13 +483,13 @@ two cases.
 % ===========================================================================
 \section{Future Work and Conclusion}
 
-Natural next steps are: (1)~fixing the CodeQL call-summary limitation and adding
-implicit-flow models for scope-widening selectors; (2)~modeling principals that
-arrive through tokens, claims and transport context, which the field study and the
-SDK advisories both require; (3)~a deployment precondition that reports only servers
-with more than one principal; (4)~sources beyond decorated tools, such as resource
-handlers and the low-level server API; and (5)~blind held-out cases written by
-people who do not write rules.
+Next steps follow from Table~\ref{tab:facts}: (1)~guard models for owner-scoped
+ORM and SQL queries and for resolver helpers, now the main source of false
+positives; (2)~a standard way to declare the deployment facts, for example in the
+MCP SDK's auth layer, so tools need not guess them; (3)~measuring specification
+inference against developer intent on a fresh alert sample; (4)~fixing the CodeQL
+call-summary limitation and adding implicit-flow models for scope-widening
+selectors; and (5)~blind held-out cases written by people who do not write rules.
 
 Static analysis does not find BOLA in MCP servers out of the box. Generic suites are
 silent, and the one existing MCP-aware rule set catches only code that looks like its
@@ -488,9 +498,14 @@ effect, and checking that relation interprocedurally with dominance, found 7 of 
 held-out bugs without a false positive and kept its verdict on 94\% of
 meaning-preserving rewrites. The bugs that remain are those where the caller's
 argument decides \emph{how much} to return rather than \emph{whose} object to return.
-On real servers, though, precision falls to about 7\%. The reason is not guard
-reasoning but knowing who the principal is and whether there is more than one. That
-is the next problem for agent-tooling security analysis.
+On real servers, though, precision falls to about 7\%. Two things the benchmark
+supplied explain it: the specification the analysis silently assumes (who the
+principal is, whether there is more than one, where requests enter) and the forms
+real guards take. Stating the specification per repository, even by a model that
+never saw the labels, removes nearly all single-principal noise, cuts the median
+alert count from 192 to 29, and lets the CodeQL query separate both real
+vulnerable/fixed pairs. Modeling query-scoped and resolver guards is the remaining
+step, and the MCP ecosystem is young enough to standardize the specification now.
 
 \input{refs}
 \end{document}

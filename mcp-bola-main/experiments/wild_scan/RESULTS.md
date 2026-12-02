@@ -104,3 +104,13 @@ principal comparison plus a deny inside an MCP handler; memory-hub is the cleare
 4. Known real-world BOLAs fall outside the source and principal model. Resource handlers, the
    low-level server API, ContextVar principals and cascading effects are not covered, so recall on
    real fixes is 0/2.
+
+## Follow-up
+
+`../spec_study/RESULTS.md` re-runs the refined detectors on the 51 sampled
+repositories with a blind, per-repository specification (principal accessors,
+multi-principal or not, entry points). It keeps all four true positives, raises
+precision to 11.4%, cuts the median alerts per repository from 192 to 29, and lets
+the CodeQL query separate both real vulnerable/fixed pairs above. It does not
+remove the guarded false positives, which need models for owner-scoped queries and
+resolver helpers.

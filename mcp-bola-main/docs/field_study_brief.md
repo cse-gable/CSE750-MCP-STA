@@ -62,40 +62,72 @@ API route:
 
 **We do not name these projects anywhere public until their owners have been told.**
 
+## Follow-up: telling the detectors the facts they assume
+
+Our detectors silently assume three things the benchmark always gives them: who the
+user is (`current_principal()`), that there is more than one user, and that requests
+come in through `@mcp.tool`. We let AI agents write those facts down for each of the
+51 sampled repositories, **without showing them our alerts or labels**, and re-ran
+the detectors.
+
+| | Before | With the facts |
+|---|---|---|
+| Real bugs kept | 4 of 4 | **4 of 4** |
+| Precision on the 60 alerts | 6.7% | **11.4%** |
+| Median alerts per repository (these 51) | 192 | **29** |
+| False alarms on single-user servers | 19 | **1** |
+| "The check was there" false alarms | 23 | 22 |
+| Known real fixes told apart (CodeQL) | 0 of 2 | **2 of 2** |
+
+- **Saying whether a server has more than one user is the biggest win.** It removes
+  almost every single-user false alarm and 85% of the alert volume, and loses no
+  real bug.
+- **Saying who the user is fixes recall, not precision.** With it, CodeQL flags the
+  Langflow CVE and the memory-server bug before the fix and stops flagging them
+  after. Without it, it flags both versions.
+- **It does not fix the "check was there" false alarms.** Real servers write the
+  check as a database query filtered by owner, or in a helper that returns an
+  already-checked object. Our detectors don't recognise those shapes even when they
+  know who the user is. That is now the main limit.
+
 ## What it means for the paper
 
-The story changes from "our refined rules work" to:
+The story is now:
 
-> They work on the benchmark, but on real servers precision falls to about 7%. The
-> reason is not the permission-check logic. It is that the tools don't know **who the
-> user is**, or **whether there is more than one user**.
+> Our detectors work on the benchmark because the benchmark quietly supplies a
+> specification (who the user is, whether there are several, where requests come
+> in) and uses only two shapes of permission check. Real servers supply neither.
+> Writing the specification down per repository fixes alert volume and recall on
+> real fixes; recognising real-world check shapes is the next step.
 
-That gives us a measured answer to RQ2 ("why do the tools fail?") on real code. It
-also removes the biggest weakness a grader would have pointed out: that we only
+It answers RQ2 ("why do the tools fail?") with measured evidence and a tested fix,
+and removes the biggest weakness a grader would have pointed out: that we only
 tested our own examples.
 
 ## What changed in the report
 
-- New **Section 7: Field Study**, with one table.
-- New sentences in the **abstract**, the **contributions** list and the
-  **conclusion**.
-- A new **threats to validity** paragraph. The sample was labelled with AI assistance,
-  covers 60 alerts, and only the top-ranked repositories were scanned.
-- **Future work** now names concrete fixes:
-  - recognise real-world ways of getting the user
-  - only flag servers that have more than one user
-  - cover resource handlers, not just tools
-- **Trimmed elsewhere** to stay at **10 pages**: related work, discussion, and
-  smaller method details.
+- New **RQ4** ("do the results transfer?") and a short thesis paragraph in the
+  introduction.
+- New **Table 3** in RQ2: what the benchmark supplies, what real servers do instead,
+  how many false alarms each gap causes, and what the specification fixes.
+- **Section 7** (field study) now ends with **7.1, Supplying the Specification**.
+- The **abstract, discussion, future work and conclusion** are rewritten around the
+  two gaps (specification and check shapes).
+- **Red text** marks what still needs us: the hand-check result (Threats to
+  Validity) and the "three previously unreported BOLAs" claim (abstract and
+  contribution 5).
+- **Trimmed elsewhere** to stay at **10 pages**. No benchmark numbers changed.
 
 ## What we still need to do
 
-1. **Check the labels by hand (about 30–45 minutes).** The AI labelling needs a human
-   spot-check before we submit. Use the separate checklist, which is not in the
-   repository. When it's done, remove the **red sentence** in the Threats to
-   Validity section, or change it if we disagree with any label.
-2. **Read Section 7** and say whether anything is unclear.
+1. **Check the labels by hand (about 30–45 minutes).** Use the separate checklist,
+   which is not in the repository. Decide each item before reading its claim and
+   mark agree or disagree. The paper reports the result as "the authors agreed
+   with the agents on N of 14", so send the tally to whoever updates the report.
+   If all three MCP bugs are confirmed, the red "three unreported BOLAs" text turns
+   black; otherwise it comes out.
+2. **Read Sections 7 and 8** and say whether anything is unclear.
 3. **Responsible disclosure.** Before the paper or the results file goes public, we
    need to tell the owners of the three affected projects.
 
-Full numbers: `experiments/wild_scan/RESULTS.md`. Scripts: `experiments/wild_scan/`.
+Full numbers: `experiments/wild_scan/RESULTS.md` and `experiments/spec_study/RESULTS.md`.

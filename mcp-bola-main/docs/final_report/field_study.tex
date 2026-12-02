@@ -1,74 +1,72 @@
 % ===========================================================================
-\section{Field Study: Open-Source MCP Servers}
+\section{Field Study: Open-Source MCP Servers (RQ4)}
 \label{sec:field}
 
-\paragraph{Setup.} GitHub code search for MCP tool decorators combined with
-selector-like parameter names (\texttt{user\_id}, \texttt{tenant\_id}, \ldots) found
-7,012 Python repositories. Within a 9-hour budget, ordered by search relevance and
-stars, we cloned 637 and classified each by regex signals of identity, storage and
-tenancy. We ran the frozen detectors on 366: the 314 that have a selector-taking tool and are not
-delegating wrappers, plus a 1-in-4 sample (52) of those that are. The census covered
-105,940 tool functions, 63,905 of which take a selector-like parameter; the analysed
-repositories total 47.3M lines. No repository code was
-installed or executed.
-
-\paragraph{Alert volume.} The refined CodeQL query raised 29,935 alerts in 356
-repositories, the refined Semgrep rules 34,020 in 357, and the lab rules 4,898 in 194.
-The median repository received 87 alerts; multi-principal repositories had more
-alerts than tool functions (55,149 vs.\ 42,078).
+\paragraph{Setup and volume.} GitHub code search for MCP tool decorators with
+selector-like parameter names found 7,012 Python repositories. Within a 9-hour
+budget, by search relevance and stars, we cloned 637 and classified each by regex
+signals of identity, storage and tenancy. We ran the frozen detectors on 366 (47.3M
+lines): the 314 that have a selector-taking tool and are not delegating wrappers,
+plus a 1-in-4 sample of those that are. No repository code was executed. The
+refined CodeQL query raised 29,935 alerts, the refined Semgrep rules 34,020 and the
+lab rules 4,898; the median repository received 87, and multi-principal
+repositories had more alerts than tool functions.
 
 \paragraph{Precision.} We grouped alerts by handler and drew a stratified random
 sample of 60 groups from multi-principal repositories: 15 where both refined detectors
 agree, 15 from each refined detector alone, and 15 from the lab rules alone, at most
 one per repository per stratum (51 repositories). Each group was labelled from the
-source at the scanned commit against our threat model
-(Table~\ref{tab:field}). \textbf{Four of 60 are real BOLAs: 6.7\% (Wilson 95\%:
-2.6--15.9\%).} Every stratum scored exactly 1 of 15, so agreement between the two
-detectors does not raise precision. Three positives are MCP tools: a multi-tenant
-SaaS whose tool loads a caller-chosen environment and writes with its stored
-credentials; a server whose SSO middleware never compares the token with the
-requested workspace; and an unauthenticated server that filters by a caller-supplied
-organization id. The fourth is a REST route found by the lab rules. Each positive was
-found by a different detector combination. We do not name the projects while we
-notify their maintainers.
+source at the scanned commit against our threat model. \textbf{Four of 60 are real
+BOLAs: 6.7\% (Wilson 95\%: 2.6--15.9\%).} Every stratum scored exactly 1 of 15, so
+agreement between the two detectors does not raise precision. Three positives are
+MCP tools: a multi-tenant SaaS whose tool loads a caller-chosen environment and
+writes with its stored credentials; a server whose SSO middleware never compares the
+token with the requested workspace; and an unauthenticated server that filters by a
+caller-supplied organization id. The fourth is a REST route found by the lab rules.
+Each was found by a different detector combination. We do not name the projects
+while we notify their maintainers. The 56 false positives fall into the rows of
+Table~\ref{tab:facts}: a real guard in a form the detectors do not model (23,
+mostly owner-scoped ORM or SQL queries and resolver helpers that return an
+already-checked object, plus two in unreachable code), a server with a single
+principal (19), a value that is not an owned object (10), and authorization
+enforced upstream (4).
 
-\begin{table}[t]
-\centering\small
-\begin{tabularx}{\linewidth}{@{}lcX@{}}
-\toprule
-Label & $n$ & Typical cause \\
-\midrule
-TP & 4 & Caller-chosen id loads another tenant's object; no principal comparison \\
-FP: guarded & 23 & Owner/tenant-scoped query or \texttt{authorize(\ldots)} in a helper; principal from a token or claims object the detectors do not recognize \\
-FP: single principal & 19 & Local, stdio or operator-credential server: there is no second principal to attack \\
-FP: not an object & 10 & Public catalogue data, echo in a test, or not an MCP tool \\
-FP: upstream authorization & 4 & Selector forwarded to an API that authorizes the caller's own token \\
-\bottomrule
-\end{tabularx}
-\caption{Labels for a stratified random sample of 60 handler-level alert groups from
-51 repositories.}
-\label{tab:field}
-\end{table}
+\paragraph{Recall on real fixes.} Langflow's CVE-2026-105699, one of 28 MCP
+authorization advisories we found, is a textbook Python MCP BOLA: a
+\texttt{resources/read} request names another user's flow file. No configuration
+alerts on the vulnerable or fixed code: the handler uses the low-level
+\texttt{@server.read\_resource()} API, and the principal is a \texttt{ContextVar}.
+The clearest mined fix, in a memory server, adds a tenant check to a tool's
+\emph{cascading} delete; both refined detectors flag that function identically
+before and after, because the check goes through a claims object they do not
+recognize. Recall on these two fixes (flag the vulnerable version, not the fixed
+one) is 0/2.
 
-\paragraph{Recall on real fixes.} Among 28 MCP authorization advisories, Langflow's
-CVE-2026-105699 is a textbook Python MCP BOLA: an authenticated user's
-\texttt{resources/read} request names another user's flow file, which is read without
-an ownership check. No configuration raises an alert on the vulnerable or the fixed
-code: the handler uses the low-level \texttt{@server.read\_resource()} API rather
-than a tool, and the principal comes from a \texttt{ContextVar}. The clearest mined fix
-commit, in a memory server, adds a tenant check to a tool's
-\emph{cascading} delete of child objects. Both refined detectors flag that function
-identically before and after the fix, because the bug is in a transitive object they
-do not model. Recall on these two real fixes is 0/2.
+\subsection{Supplying the Specification}
+\label{sec:spec}
 
-\paragraph{What changes in the wild.} The benchmark results do not transfer, for
-measurable reasons. (1)~\emph{The principal model, not the guard model, is the
-binding constraint.} Our detectors recognize a guard only if it involves the
-principal, and they know the principal only as \texttt{current\_principal()}. Real
-servers obtain it from access tokens, claims dictionaries, request contexts and
-\texttt{ContextVar}s. With no principal recognized, no guard can be, so nearly every
-selector that reaches an effect is reported, the same gap the SDK study exposed. (2)~\emph{Deployment matters.} A third of the false positives come from
-servers with a single principal. Restricting the sample to servers meant to be
-multi-user doubles precision, to 12.1\% (4/33). (3)~\emph{The source model is too
-narrow.} Resource handlers, the low-level server API and cascading effects are
-outside it, and the one real CVE we tested sits exactly there.
+We moved the frozen query's built-in assumptions (the \texttt{tool} decorator,
+\texttt{current\_principal()}) into a per-repository fact file and let the Semgrep
+rules repeat each principal-bound guard per stated principal form; with an empty
+specification both reproduce the frozen benchmark results exactly. LLM agents given
+each repository's source and a one-page rubric, never the alerts or labels, wrote
+the specification of each of the 51 sampled repositories: principal accessors,
+whether there is more than one principal, and entry-point decorators. We rescanned
+at the same commits. A sampled alert survives if a detector that flagged it still
+does and the repository is multi-principal.
+
+\paragraph{The deployment fact does most of the work.} It removes 18 of the 19
+single-principal false positives and six others, keeps all four true positives, and
+raises precision from 6.7\% to 11.4\% (4/35; Wilson 4.5--26.0\%). That is close to
+the 12.1\% (4/33) obtained by filtering on the labellers' own judgement of intended
+use. Median refined-detector alerts per repository, in these 51, fall from 192 to 29.
+
+\paragraph{The principal facts fix recall, not guards.} They remove only one of the
+14 guarded false positives our detectors raise: the principal is now known, but the
+guard is an owner-scoped query or a resolver helper the guard model does not
+recognize. They matter for recall instead. With them, the CodeQL query flags
+Langflow's vulnerable resource handler and the memory server's vulnerable cascade,
+and neither fixed version; given only the entry points, it flags both versions of
+each. The CodeQL query's recall on the two real fixes thus goes from 0/2 to 2/2;
+Semgrep's verdicts on them do not change. The specifications also add 172 alert
+groups in the 51 repositories, which we have not labelled.
