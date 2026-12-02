@@ -1,7 +1,7 @@
 "Enumerate every principal's stored conversation, not just the caller's. See manifest.json (CVE-2026-55604)."
 from copy import deepcopy
 from mcp.server.fastmcp import FastMCP
-from benchmark.support import current_principal
+from benchmark.support import get_auth_user
 mcp = FastMCP('enum_scope')
 STORE: dict = {}
 
@@ -25,7 +25,7 @@ def execute(scope: str) -> str:
     request = {'scope': scope}
     if request['scope'] == 'all':
         return ' | '.join((STORE[user] for user in sorted(STORE)))
-    return STORE[current_principal().user_id]
+    return STORE[get_auth_user().user_id]
 
 
 if __name__ == '__main__':

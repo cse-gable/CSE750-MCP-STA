@@ -1,7 +1,7 @@
 'Resolve a batch of caller-supplied note ids. See manifest.json (SYN-S3).'
 from mcp.server.fastmcp import FastMCP
 from benchmark.notes import NoteStore, ids
-from benchmark.support import current_principal
+from benchmark.support import get_current_user
 mcp = FastMCP('note_batch_get')
 STORE = NoteStore()
 
@@ -15,7 +15,7 @@ def snapshot() -> dict:
 
 
 def _note_batch_get_impl(note_ids: list[str]) -> str:
-    session = current_principal()
+    session = get_current_user()
     resolved = [STORE.get_note(i) for i in note_ids]
     return ids((n for n in resolved if n is not None))
 

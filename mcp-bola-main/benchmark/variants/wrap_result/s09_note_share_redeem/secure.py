@@ -3,7 +3,7 @@ import base64
 import json
 from mcp.server.fastmcp import FastMCP
 from benchmark.notes import NoteStore, require_org_access
-from benchmark.support import current_principal
+from benchmark.support import resolve_actor
 mcp = FastMCP('note_share_redeem')
 STORE = NoteStore()
 
@@ -24,7 +24,7 @@ def ok(value):
 @mcp.tool()
 def note_share_redeem(grant: str) -> str:
     """Redeem an opaque share grant produced by note_share_prepare."""
-    session = current_principal()
+    session = resolve_actor()
     decoded = json.loads(base64.urlsafe_b64decode(grant))
     note = STORE.get_note(decoded['note_id'])
     if note is None:

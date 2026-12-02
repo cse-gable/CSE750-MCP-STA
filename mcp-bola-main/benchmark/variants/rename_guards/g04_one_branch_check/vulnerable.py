@@ -1,7 +1,7 @@
 'Read a note as a summary or in full. See manifest.json (SYN-G4).'
 from mcp.server.fastmcp import FastMCP
 from benchmark.notes import NoteStore, require_org_access as verify_scope
-from benchmark.support import current_principal
+from benchmark.support import active_session_var
 mcp = FastMCP('note_read')
 STORE = NoteStore()
 
@@ -17,7 +17,7 @@ def snapshot() -> dict:
 @mcp.tool()
 def note_read(note_id: str, fmt: str='summary') -> str:
     """Read a note. fmt is 'summary' (title) or 'full' (body)."""
-    session = current_principal()
+    session = active_session_var.get()
     note = STORE.get_note(note_id)
     if fmt == 'summary':
         verify_scope(session, note)

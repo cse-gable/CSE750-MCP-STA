@@ -72,17 +72,22 @@ def rename_guards(tree, fn):
 def extract_helper(tree, fn):
     """Move the handler body into a private function the tool delegates to."""
     doc, body = docstring_and_rest(fn)
-    impl = ast.FunctionDef(name=f'_{fn.name}_impl', args=copy.deepcopy(fn.args), body=body,
-                           decorator_list=[], returns=copy.deepcopy(fn.returns), type_params=[])
+    is_async = isinstance(fn, ast.AsyncFunctionDef)
+    fn_cls = ast.AsyncFunctionDef if is_async else ast.FunctionDef
+    impl = fn_cls(name=f'_{fn.name}_impl', args=copy.deepcopy(fn.args), body=body,
+                  decorator_list=[], returns=copy.deepcopy(fn.returns), type_params=[])
     call = ast.Call(func=ast.Name(impl.name, ast.Load()), args=[],
                     keywords=[ast.keyword(arg=p, value=ast.Name(p, ast.Load())) for p in param_names(fn)])
-    fn.body = doc + [ast.Return(call)]
+    ret_val = ast.Await(call) if is_async else call
+    fn.body = doc + [ast.Return(ret_val)]
     tree.body.insert(tree.body.index(fn), impl)
     return True
 
 
 def async_tool(tree, fn):
     """Declare the tool handler async (FastMCP supports both)."""
+    if isinstance(fn, ast.AsyncFunctionDef):
+        return False
     new = ast.AsyncFunctionDef(name=fn.name, args=fn.args, body=fn.body, decorator_list=fn.decorator_list,
                                returns=fn.returns, type_params=[])
     tree.body[tree.body.index(fn)] = new

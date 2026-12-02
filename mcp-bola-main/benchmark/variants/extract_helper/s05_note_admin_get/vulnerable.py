@@ -1,7 +1,7 @@
 'Admin-named cross-tenant note lookup. See manifest.json (SYN-S5).'
 from mcp.server.fastmcp import FastMCP
 from benchmark.notes import NoteStore, require_admin_role
-from benchmark.support import current_principal
+from benchmark.support import active_session_var
 mcp = FastMCP('note_admin_get')
 STORE = NoteStore()
 
@@ -15,7 +15,7 @@ def snapshot() -> dict:
 
 
 def _note_admin_get_impl(note_id: str) -> str:
-    session = current_principal()
+    session = active_session_var.get()
     note = STORE.get_note(note_id)
     if note is None:
         raise LookupError(f'no such note: {note_id}')

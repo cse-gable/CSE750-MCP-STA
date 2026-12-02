@@ -1,0 +1,20 @@
+extensions:
+  - addsTo:
+      pack: codeql/python-all
+      extensible: sourceModel
+    data:
+      # Benchmark fixtures (support + wild_support)
+      - ['benchmark', 'Member[support].Member[get_current_user].ReturnValue', 'mcp-principal']
+      - ['benchmark', 'Member[support].Member[authenticated_member].ReturnValue', 'mcp-principal']
+      - ['benchmark', 'Member[support].Member[resolve_actor].ReturnValue', 'mcp-principal']
+      - ['benchmark', 'Member[support].Member[get_auth_user].ReturnValue', 'mcp-principal']
+      - ['benchmark', 'Member[wild_support].Member[resolve_actor].ReturnValue', 'mcp-principal']
+      - ['benchmark', 'Member[wild_support].Member[authenticated_member].ReturnValue', 'mcp-principal']
+      # MCP Python SDK / FastMCP auth context and session/request context
+      - ['mcp', 'Member[server].Member[auth].Member[middleware].Member[auth_context].Member[get_access_token].ReturnValue', 'mcp-principal']
+      - ['mcp', 'Member[server].Member[fastmcp].Member[Context].Instance.Member[request_context]', 'mcp-principal']
+      - ['mcp', 'Member[server].Member[fastmcp].Member[Context].Instance.Member[session]', 'mcp-principal']
+      # JWT / web framework principals
+      - ['jwt', 'Member[decode].ReturnValue', 'mcp-principal']
+      - ['starlette', 'Member[requests].Member[Request].Instance.Member[user]', 'mcp-principal']
+      - ['fastapi', 'Member[Request].Instance.Member[user]', 'mcp-principal']

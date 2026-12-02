@@ -1,7 +1,7 @@
 'Permanently remove a note. See manifest.json (SYN-G5).'
 from mcp.server.fastmcp import FastMCP
 from benchmark.notes import NoteStore, require_org_access
-from benchmark.support import current_principal
+from benchmark.support import active_session_var
 mcp = FastMCP('note_purge')
 STORE = NoteStore()
 
@@ -17,7 +17,7 @@ def snapshot() -> dict:
 @mcp.tool()
 async def note_purge(note_id: str) -> str:
     """Permanently remove a note."""
-    session = current_principal()
+    session = active_session_var.get()
     note = STORE.get_note(note_id)
     STORE.delete_note(note.id)
     require_org_access(session, note)

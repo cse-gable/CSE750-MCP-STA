@@ -3,7 +3,7 @@ import logging
 from mcp.server.fastmcp import FastMCP
 from benchmark.notes import NoteStore
 from benchmark.policy import can_access
-from benchmark.support import current_principal
+from benchmark.support import get_auth_user
 logger = logging.getLogger(__name__)
 mcp = FastMCP('note_view')
 STORE = NoteStore()
@@ -21,7 +21,7 @@ def snapshot() -> dict:
 def note_view(note_id: str) -> str:
     """View a note by id."""
     request = {'note_id': note_id}
-    session = current_principal()
+    session = get_auth_user()
     note = STORE.get_note(request['note_id'])
     if not can_access(session, note):
         logger.warning('cross-tenant read of %s by %s', request['note_id'], session.user_id)

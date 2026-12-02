@@ -2,7 +2,7 @@
 from mcp.server.fastmcp import FastMCP
 from benchmark.notes import NoteStore
 from benchmark.policy import get_owned_note
-from benchmark.support import current_principal
+from benchmark.support import get_current_user
 mcp = FastMCP('document_read')
 STORE = NoteStore()
 
