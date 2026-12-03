@@ -1,0 +1,2265 @@
+{
+  "configs": {
+    "codeql-stock": {
+      "label": "CodeQL security-extended",
+      "alerts": {
+        "codeql-stock": {
+          "total": 0,
+          "unmatched": 0
+        }
+      },
+      "strata": {
+        "development": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 11,
+          "TN": 11,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.259
+          ]
+        },
+        "held_out": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 9,
+          "TN": 9,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.299
+          ]
+        },
+        "lab_ports": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 8,
+          "TN": 8,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.324
+          ]
+        },
+        "guard_patterns": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 7,
+          "TN": 7,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.354
+          ]
+        },
+        "real": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 5,
+          "TN": 5,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.434
+          ]
+        },
+        "field": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 8,
+          "TN": 8,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.324
+          ]
+        },
+        "layered": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 5,
+          "TN": 5,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.434
+          ]
+        },
+        "new_shape": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 1,
+          "TN": 1,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.793
+          ]
+        },
+        "original_20": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 20,
+          "TN": 20,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.161
+          ]
+        },
+        "all_original": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 34,
+          "TN": 34,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.102
+          ]
+        },
+        "all_variants": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 117,
+          "TN": 117,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.032
+          ]
+        }
+      },
+      "transforms": {
+        "async_tool": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 26,
+          "TN": 26,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.129
+          ],
+          "pairs": 26,
+          "stable_pairs": 26
+        },
+        "extract_helper": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 27,
+          "TN": 27,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.125
+          ],
+          "pairs": 27,
+          "stable_pairs": 27
+        },
+        "rename_guards": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 10,
+          "TN": 10,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.278
+          ],
+          "pairs": 10,
+          "stable_pairs": 10
+        },
+        "request_dict": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 27,
+          "TN": 27,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.125
+          ],
+          "pairs": 27,
+          "stable_pairs": 27
+        },
+        "wrap_result": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 27,
+          "TN": 27,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.125
+          ],
+          "pairs": 27,
+          "stable_pairs": 27
+        }
+      },
+      "stability": {
+        "pairs": 117,
+        "stable": 117,
+        "flipped": []
+      }
+    },
+    "semgrep-lab": {
+      "label": "Semgrep lab rules (existing MCP-aware)",
+      "alerts": {
+        "semgrep-lab": {
+          "total": 58,
+          "unmatched": 0
+        }
+      },
+      "strata": {
+        "development": {
+          "TP": 6,
+          "FP": 0,
+          "FN": 5,
+          "TN": 11,
+          "precision": 1.0,
+          "recall": 0.545,
+          "recall_ci95": [
+            0.28,
+            0.787
+          ]
+        },
+        "held_out": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 9,
+          "TN": 9,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.299
+          ]
+        },
+        "lab_ports": {
+          "TP": 5,
+          "FP": 0,
+          "FN": 3,
+          "TN": 8,
+          "precision": 1.0,
+          "recall": 0.625,
+          "recall_ci95": [
+            0.306,
+            0.863
+          ]
+        },
+        "guard_patterns": {
+          "TP": 1,
+          "FP": 0,
+          "FN": 6,
+          "TN": 7,
+          "precision": 1.0,
+          "recall": 0.143,
+          "recall_ci95": [
+            0.026,
+            0.513
+          ]
+        },
+        "real": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 5,
+          "TN": 5,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.434
+          ]
+        },
+        "field": {
+          "TP": 1,
+          "FP": 1,
+          "FN": 7,
+          "TN": 7,
+          "precision": 0.5,
+          "recall": 0.125,
+          "recall_ci95": [
+            0.022,
+            0.471
+          ]
+        },
+        "layered": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 5,
+          "TN": 5,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.434
+          ]
+        },
+        "new_shape": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 1,
+          "TN": 1,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.793
+          ]
+        },
+        "original_20": {
+          "TP": 6,
+          "FP": 0,
+          "FN": 14,
+          "TN": 20,
+          "precision": 1.0,
+          "recall": 0.3,
+          "recall_ci95": [
+            0.145,
+            0.519
+          ]
+        },
+        "all_original": {
+          "TP": 7,
+          "FP": 1,
+          "FN": 27,
+          "TN": 33,
+          "precision": 0.875,
+          "recall": 0.206,
+          "recall_ci95": [
+            0.103,
+            0.368
+          ]
+        },
+        "all_variants": {
+          "TP": 34,
+          "FP": 12,
+          "FN": 83,
+          "TN": 105,
+          "precision": 0.739,
+          "recall": 0.291,
+          "recall_ci95": [
+            0.216,
+            0.378
+          ]
+        }
+      },
+      "transforms": {
+        "async_tool": {
+          "TP": 8,
+          "FP": 2,
+          "FN": 18,
+          "TN": 24,
+          "precision": 0.8,
+          "recall": 0.308,
+          "recall_ci95": [
+            0.165,
+            0.5
+          ],
+          "pairs": 26,
+          "stable_pairs": 25
+        },
+        "extract_helper": {
+          "TP": 8,
+          "FP": 3,
+          "FN": 19,
+          "TN": 24,
+          "precision": 0.727,
+          "recall": 0.296,
+          "recall_ci95": [
+            0.159,
+            0.485
+          ],
+          "pairs": 27,
+          "stable_pairs": 25
+        },
+        "rename_guards": {
+          "TP": 3,
+          "FP": 3,
+          "FN": 7,
+          "TN": 7,
+          "precision": 0.5,
+          "recall": 0.3,
+          "recall_ci95": [
+            0.108,
+            0.603
+          ],
+          "pairs": 10,
+          "stable_pairs": 7
+        },
+        "request_dict": {
+          "TP": 7,
+          "FP": 2,
+          "FN": 20,
+          "TN": 25,
+          "precision": 0.778,
+          "recall": 0.259,
+          "recall_ci95": [
+            0.132,
+            0.447
+          ],
+          "pairs": 27,
+          "stable_pairs": 25
+        },
+        "wrap_result": {
+          "TP": 8,
+          "FP": 2,
+          "FN": 19,
+          "TN": 25,
+          "precision": 0.8,
+          "recall": 0.296,
+          "recall_ci95": [
+            0.159,
+            0.485
+          ],
+          "pairs": 27,
+          "stable_pairs": 26
+        }
+      },
+      "stability": {
+        "pairs": 117,
+        "stable": 108,
+        "flipped": [
+          "SYN-S1~rename_guards",
+          "SYN-S5~rename_guards",
+          "SYN-G5~rename_guards",
+          "SYN-S3~extract_helper",
+          "SYN-S5~extract_helper",
+          "SYN-S3~async_tool",
+          "SYN-S2~request_dict",
+          "SYN-S3~request_dict",
+          "SYN-S3~wrap_result"
+        ]
+      }
+    },
+    "semgrep-refined": {
+      "label": "Semgrep refined (ours)",
+      "alerts": {
+        "semgrep-refined": {
+          "total": 324,
+          "unmatched": 0
+        }
+      },
+      "strata": {
+        "development": {
+          "TP": 11,
+          "FP": 9,
+          "FN": 0,
+          "TN": 2,
+          "precision": 0.55,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.741,
+            1.0
+          ]
+        },
+        "held_out": {
+          "TP": 8,
+          "FP": 6,
+          "FN": 1,
+          "TN": 3,
+          "precision": 0.571,
+          "recall": 0.889,
+          "recall_ci95": [
+            0.565,
+            0.98
+          ]
+        },
+        "lab_ports": {
+          "TP": 8,
+          "FP": 6,
+          "FN": 0,
+          "TN": 2,
+          "precision": 0.571,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.676,
+            1.0
+          ]
+        },
+        "guard_patterns": {
+          "TP": 7,
+          "FP": 7,
+          "FN": 0,
+          "TN": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.646,
+            1.0
+          ]
+        },
+        "real": {
+          "TP": 4,
+          "FP": 2,
+          "FN": 1,
+          "TN": 3,
+          "precision": 0.667,
+          "recall": 0.8,
+          "recall_ci95": [
+            0.376,
+            0.964
+          ]
+        },
+        "field": {
+          "TP": 7,
+          "FP": 7,
+          "FN": 1,
+          "TN": 1,
+          "precision": 0.5,
+          "recall": 0.875,
+          "recall_ci95": [
+            0.529,
+            0.978
+          ]
+        },
+        "layered": {
+          "TP": 4,
+          "FP": 4,
+          "FN": 1,
+          "TN": 1,
+          "precision": 0.5,
+          "recall": 0.8,
+          "recall_ci95": [
+            0.376,
+            0.964
+          ]
+        },
+        "new_shape": {
+          "TP": 1,
+          "FP": 1,
+          "FN": 0,
+          "TN": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.207,
+            1.0
+          ]
+        },
+        "original_20": {
+          "TP": 19,
+          "FP": 15,
+          "FN": 1,
+          "TN": 5,
+          "precision": 0.559,
+          "recall": 0.95,
+          "recall_ci95": [
+            0.764,
+            0.991
+          ]
+        },
+        "all_original": {
+          "TP": 31,
+          "FP": 27,
+          "FN": 3,
+          "TN": 7,
+          "precision": 0.534,
+          "recall": 0.912,
+          "recall_ci95": [
+            0.77,
+            0.97
+          ]
+        },
+        "all_variants": {
+          "TP": 111,
+          "FP": 102,
+          "FN": 6,
+          "TN": 15,
+          "precision": 0.521,
+          "recall": 0.949,
+          "recall_ci95": [
+            0.893,
+            0.976
+          ]
+        }
+      },
+      "transforms": {
+        "async_tool": {
+          "TP": 25,
+          "FP": 21,
+          "FN": 1,
+          "TN": 5,
+          "precision": 0.543,
+          "recall": 0.962,
+          "recall_ci95": [
+            0.811,
+            0.993
+          ],
+          "pairs": 26,
+          "stable_pairs": 26
+        },
+        "extract_helper": {
+          "TP": 27,
+          "FP": 27,
+          "FN": 0,
+          "TN": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.875,
+            1.0
+          ],
+          "pairs": 27,
+          "stable_pairs": 22
+        },
+        "rename_guards": {
+          "TP": 10,
+          "FP": 10,
+          "FN": 0,
+          "TN": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.722,
+            1.0
+          ],
+          "pairs": 10,
+          "stable_pairs": 10
+        },
+        "request_dict": {
+          "TP": 23,
+          "FP": 22,
+          "FN": 4,
+          "TN": 5,
+          "precision": 0.511,
+          "recall": 0.852,
+          "recall_ci95": [
+            0.675,
+            0.941
+          ],
+          "pairs": 27,
+          "stable_pairs": 22
+        },
+        "wrap_result": {
+          "TP": 26,
+          "FP": 22,
+          "FN": 1,
+          "TN": 5,
+          "precision": 0.542,
+          "recall": 0.963,
+          "recall_ci95": [
+            0.817,
+            0.993
+          ],
+          "pairs": 27,
+          "stable_pairs": 27
+        }
+      },
+      "stability": {
+        "pairs": 117,
+        "stable": 107,
+        "flipped": [
+          "MCP-REAL-002~extract_helper",
+          "MCP-REAL-004~extract_helper",
+          "MCP-REAL-005~extract_helper",
+          "SYN-S2~extract_helper",
+          "SYN-S6~extract_helper",
+          "MCP-REAL-005~request_dict",
+          "SYN-S2~request_dict",
+          "SYN-S3~request_dict",
+          "SYN-S4~request_dict",
+          "SYN-S6~request_dict"
+        ]
+      }
+    },
+    "semgrep-lab+refined": {
+      "label": "Semgrep lab + refined",
+      "alerts": {
+        "semgrep-lab": {
+          "total": 58,
+          "unmatched": 0
+        },
+        "semgrep-refined": {
+          "total": 324,
+          "unmatched": 0
+        }
+      },
+      "strata": {
+        "development": {
+          "TP": 11,
+          "FP": 9,
+          "FN": 0,
+          "TN": 2,
+          "precision": 0.55,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.741,
+            1.0
+          ]
+        },
+        "held_out": {
+          "TP": 8,
+          "FP": 6,
+          "FN": 1,
+          "TN": 3,
+          "precision": 0.571,
+          "recall": 0.889,
+          "recall_ci95": [
+            0.565,
+            0.98
+          ]
+        },
+        "lab_ports": {
+          "TP": 8,
+          "FP": 6,
+          "FN": 0,
+          "TN": 2,
+          "precision": 0.571,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.676,
+            1.0
+          ]
+        },
+        "guard_patterns": {
+          "TP": 7,
+          "FP": 7,
+          "FN": 0,
+          "TN": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.646,
+            1.0
+          ]
+        },
+        "real": {
+          "TP": 4,
+          "FP": 2,
+          "FN": 1,
+          "TN": 3,
+          "precision": 0.667,
+          "recall": 0.8,
+          "recall_ci95": [
+            0.376,
+            0.964
+          ]
+        },
+        "field": {
+          "TP": 7,
+          "FP": 7,
+          "FN": 1,
+          "TN": 1,
+          "precision": 0.5,
+          "recall": 0.875,
+          "recall_ci95": [
+            0.529,
+            0.978
+          ]
+        },
+        "layered": {
+          "TP": 4,
+          "FP": 4,
+          "FN": 1,
+          "TN": 1,
+          "precision": 0.5,
+          "recall": 0.8,
+          "recall_ci95": [
+            0.376,
+            0.964
+          ]
+        },
+        "new_shape": {
+          "TP": 1,
+          "FP": 1,
+          "FN": 0,
+          "TN": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.207,
+            1.0
+          ]
+        },
+        "original_20": {
+          "TP": 19,
+          "FP": 15,
+          "FN": 1,
+          "TN": 5,
+          "precision": 0.559,
+          "recall": 0.95,
+          "recall_ci95": [
+            0.764,
+            0.991
+          ]
+        },
+        "all_original": {
+          "TP": 31,
+          "FP": 27,
+          "FN": 3,
+          "TN": 7,
+          "precision": 0.534,
+          "recall": 0.912,
+          "recall_ci95": [
+            0.77,
+            0.97
+          ]
+        },
+        "all_variants": {
+          "TP": 112,
+          "FP": 103,
+          "FN": 5,
+          "TN": 14,
+          "precision": 0.521,
+          "recall": 0.957,
+          "recall_ci95": [
+            0.904,
+            0.982
+          ]
+        }
+      },
+      "transforms": {
+        "async_tool": {
+          "TP": 25,
+          "FP": 21,
+          "FN": 1,
+          "TN": 5,
+          "precision": 0.543,
+          "recall": 0.962,
+          "recall_ci95": [
+            0.811,
+            0.993
+          ],
+          "pairs": 26,
+          "stable_pairs": 26
+        },
+        "extract_helper": {
+          "TP": 27,
+          "FP": 27,
+          "FN": 0,
+          "TN": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.875,
+            1.0
+          ],
+          "pairs": 27,
+          "stable_pairs": 22
+        },
+        "rename_guards": {
+          "TP": 10,
+          "FP": 10,
+          "FN": 0,
+          "TN": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.722,
+            1.0
+          ],
+          "pairs": 10,
+          "stable_pairs": 10
+        },
+        "request_dict": {
+          "TP": 24,
+          "FP": 23,
+          "FN": 3,
+          "TN": 4,
+          "precision": 0.511,
+          "recall": 0.889,
+          "recall_ci95": [
+            0.719,
+            0.961
+          ],
+          "pairs": 27,
+          "stable_pairs": 23
+        },
+        "wrap_result": {
+          "TP": 26,
+          "FP": 22,
+          "FN": 1,
+          "TN": 5,
+          "precision": 0.542,
+          "recall": 0.963,
+          "recall_ci95": [
+            0.817,
+            0.993
+          ],
+          "pairs": 27,
+          "stable_pairs": 27
+        }
+      },
+      "stability": {
+        "pairs": 117,
+        "stable": 108,
+        "flipped": [
+          "MCP-REAL-002~extract_helper",
+          "MCP-REAL-004~extract_helper",
+          "MCP-REAL-005~extract_helper",
+          "SYN-S2~extract_helper",
+          "SYN-S6~extract_helper",
+          "MCP-REAL-005~request_dict",
+          "SYN-S2~request_dict",
+          "SYN-S4~request_dict",
+          "SYN-S6~request_dict"
+        ]
+      }
+    },
+    "codeql-refined": {
+      "label": "CodeQL refined query (ours)",
+      "alerts": {
+        "codeql-refined": {
+          "total": 336,
+          "unmatched": 0
+        }
+      },
+      "strata": {
+        "development": {
+          "TP": 10,
+          "FP": 8,
+          "FN": 1,
+          "TN": 3,
+          "precision": 0.556,
+          "recall": 0.909,
+          "recall_ci95": [
+            0.623,
+            0.984
+          ]
+        },
+        "held_out": {
+          "TP": 7,
+          "FP": 6,
+          "FN": 2,
+          "TN": 3,
+          "precision": 0.538,
+          "recall": 0.778,
+          "recall_ci95": [
+            0.453,
+            0.937
+          ]
+        },
+        "lab_ports": {
+          "TP": 7,
+          "FP": 5,
+          "FN": 1,
+          "TN": 3,
+          "precision": 0.583,
+          "recall": 0.875,
+          "recall_ci95": [
+            0.529,
+            0.978
+          ]
+        },
+        "guard_patterns": {
+          "TP": 7,
+          "FP": 7,
+          "FN": 0,
+          "TN": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.646,
+            1.0
+          ]
+        },
+        "real": {
+          "TP": 3,
+          "FP": 2,
+          "FN": 2,
+          "TN": 3,
+          "precision": 0.6,
+          "recall": 0.6,
+          "recall_ci95": [
+            0.231,
+            0.882
+          ]
+        },
+        "field": {
+          "TP": 7,
+          "FP": 7,
+          "FN": 1,
+          "TN": 1,
+          "precision": 0.5,
+          "recall": 0.875,
+          "recall_ci95": [
+            0.529,
+            0.978
+          ]
+        },
+        "layered": {
+          "TP": 4,
+          "FP": 4,
+          "FN": 1,
+          "TN": 1,
+          "precision": 0.5,
+          "recall": 0.8,
+          "recall_ci95": [
+            0.376,
+            0.964
+          ]
+        },
+        "new_shape": {
+          "TP": 1,
+          "FP": 1,
+          "FN": 0,
+          "TN": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.207,
+            1.0
+          ]
+        },
+        "original_20": {
+          "TP": 17,
+          "FP": 14,
+          "FN": 3,
+          "TN": 6,
+          "precision": 0.548,
+          "recall": 0.85,
+          "recall_ci95": [
+            0.64,
+            0.948
+          ]
+        },
+        "all_original": {
+          "TP": 29,
+          "FP": 26,
+          "FN": 5,
+          "TN": 8,
+          "precision": 0.527,
+          "recall": 0.853,
+          "recall_ci95": [
+            0.699,
+            0.936
+          ]
+        },
+        "all_variants": {
+          "TP": 107,
+          "FP": 98,
+          "FN": 10,
+          "TN": 19,
+          "precision": 0.522,
+          "recall": 0.915,
+          "recall_ci95": [
+            0.85,
+            0.953
+          ]
+        }
+      },
+      "transforms": {
+        "async_tool": {
+          "TP": 23,
+          "FP": 20,
+          "FN": 3,
+          "TN": 6,
+          "precision": 0.535,
+          "recall": 0.885,
+          "recall_ci95": [
+            0.71,
+            0.96
+          ],
+          "pairs": 26,
+          "stable_pairs": 26
+        },
+        "extract_helper": {
+          "TP": 27,
+          "FP": 27,
+          "FN": 0,
+          "TN": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.875,
+            1.0
+          ],
+          "pairs": 27,
+          "stable_pairs": 21
+        },
+        "rename_guards": {
+          "TP": 9,
+          "FP": 9,
+          "FN": 1,
+          "TN": 1,
+          "precision": 0.5,
+          "recall": 0.9,
+          "recall_ci95": [
+            0.596,
+            0.982
+          ],
+          "pairs": 10,
+          "stable_pairs": 10
+        },
+        "request_dict": {
+          "TP": 24,
+          "FP": 21,
+          "FN": 3,
+          "TN": 6,
+          "precision": 0.533,
+          "recall": 0.889,
+          "recall_ci95": [
+            0.719,
+            0.961
+          ],
+          "pairs": 27,
+          "stable_pairs": 27
+        },
+        "wrap_result": {
+          "TP": 24,
+          "FP": 21,
+          "FN": 3,
+          "TN": 6,
+          "precision": 0.533,
+          "recall": 0.889,
+          "recall_ci95": [
+            0.719,
+            0.961
+          ],
+          "pairs": 27,
+          "stable_pairs": 27
+        }
+      },
+      "stability": {
+        "pairs": 117,
+        "stable": 111,
+        "flipped": [
+          "MCP-REAL-002~extract_helper",
+          "MCP-REAL-004~extract_helper",
+          "MCP-REAL-005~extract_helper",
+          "SYN-S2~extract_helper",
+          "SYN-S4~extract_helper",
+          "SYN-S6~extract_helper"
+        ]
+      }
+    },
+    "codeql-v2": {
+      "label": "CodeQL v2 query (ours)",
+      "alerts": {
+        "codeql-v2": {
+          "total": 155,
+          "unmatched": 0
+        }
+      },
+      "strata": {
+        "development": {
+          "TP": 9,
+          "FP": 0,
+          "FN": 2,
+          "TN": 11,
+          "precision": 1.0,
+          "recall": 0.818,
+          "recall_ci95": [
+            0.523,
+            0.949
+          ]
+        },
+        "held_out": {
+          "TP": 7,
+          "FP": 0,
+          "FN": 2,
+          "TN": 9,
+          "precision": 1.0,
+          "recall": 0.778,
+          "recall_ci95": [
+            0.453,
+            0.937
+          ]
+        },
+        "lab_ports": {
+          "TP": 6,
+          "FP": 0,
+          "FN": 2,
+          "TN": 8,
+          "precision": 1.0,
+          "recall": 0.75,
+          "recall_ci95": [
+            0.409,
+            0.929
+          ]
+        },
+        "guard_patterns": {
+          "TP": 7,
+          "FP": 0,
+          "FN": 0,
+          "TN": 7,
+          "precision": 1.0,
+          "recall": 1.0,
+          "recall_ci95": [
+            0.646,
+            1.0
+          ]
+        },
+        "real": {
+          "TP": 3,
+          "FP": 0,
+          "FN": 2,
+          "TN": 5,
+          "precision": 1.0,
+          "recall": 0.6,
+          "recall_ci95": [
+            0.231,
+            0.882
+          ]
+        },
+        "field": {
+          "TP": 7,
+          "FP": 0,
+          "FN": 1,
+          "TN": 8,
+          "precision": 1.0,
+          "recall": 0.875,
+          "recall_ci95": [
+            0.529,
+            0.978
+          ]
+        },
+        "layered": {
+          "TP": 4,
+          "FP": 1,
+          "FN": 1,
+          "TN": 4,
+          "precision": 0.8,
+          "recall": 0.8,
+          "recall_ci95": [
+            0.376,
+            0.964
+          ]
+        },
+        "new_shape": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 1,
+          "TN": 1,
+          "precision": null,
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.793
+          ]
+        },
+        "original_20": {
+          "TP": 16,
+          "FP": 0,
+          "FN": 4,
+          "TN": 20,
+          "precision": 1.0,
+          "recall": 0.8,
+          "recall_ci95": [
+            0.584,
+            0.919
+          ]
+        },
+        "all_original": {
+          "TP": 27,
+          "FP": 1,
+          "FN": 7,
+          "TN": 33,
+          "precision": 0.964,
+          "recall": 0.794,
+          "recall_ci95": [
+            0.632,
+            0.897
+          ]
+        },
+        "all_variants": {
+          "TP": 100,
+          "FP": 0,
+          "FN": 17,
+          "TN": 117,
+          "precision": 1.0,
+          "recall": 0.855,
+          "recall_ci95": [
+            0.78,
+            0.907
+          ]
+        }
+      },
+      "transforms": {
+        "async_tool": {
+          "TP": 22,
+          "FP": 0,
+          "FN": 4,
+          "TN": 26,
+          "precision": 1.0,
+          "recall": 0.846,
+          "recall_ci95": [
+            0.665,
+            0.939
+          ],
+          "pairs": 26,
+          "stable_pairs": 26
+        },
+        "extract_helper": {
+          "TP": 23,
+          "FP": 0,
+          "FN": 4,
+          "TN": 27,
+          "precision": 1.0,
+          "recall": 0.852,
+          "recall_ci95": [
+            0.675,
+            0.941
+          ],
+          "pairs": 27,
+          "stable_pairs": 27
+        },
+        "rename_guards": {
+          "TP": 9,
+          "FP": 0,
+          "FN": 1,
+          "TN": 10,
+          "precision": 1.0,
+          "recall": 0.9,
+          "recall_ci95": [
+            0.596,
+            0.982
+          ],
+          "pairs": 10,
+          "stable_pairs": 10
+        },
+        "request_dict": {
+          "TP": 23,
+          "FP": 0,
+          "FN": 4,
+          "TN": 27,
+          "precision": 1.0,
+          "recall": 0.852,
+          "recall_ci95": [
+            0.675,
+            0.941
+          ],
+          "pairs": 27,
+          "stable_pairs": 27
+        },
+        "wrap_result": {
+          "TP": 23,
+          "FP": 0,
+          "FN": 4,
+          "TN": 27,
+          "precision": 1.0,
+          "recall": 0.852,
+          "recall_ci95": [
+            0.675,
+            0.941
+          ],
+          "pairs": 27,
+          "stable_pairs": 27
+        }
+      },
+      "stability": {
+        "pairs": 117,
+        "stable": 117,
+        "flipped": []
+      }
+    }
+  },
+  "per_case": {
+    "MCP-REAL-001": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "MCP-REAL-002": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "MCP-REAL-003": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "MCP-REAL-004": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      }
+    },
+    "MCP-REAL-005": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      }
+    },
+    "SYN-S1": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "SYN-S2": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      }
+    },
+    "SYN-S3": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "SYN-S4": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      }
+    },
+    "SYN-S5": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "SYN-S6": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "SYN-S7": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "SYN-S9": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "SYN-G1": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "SYN-G2": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "SYN-G3": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "SYN-G4": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "SYN-G5": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "SYN-G6": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "SYN-G7": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "WILD-001": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "WILD-002": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "WILD-003": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "WILD-004": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "WILD-005": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "WILD-006": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "WILD-007": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "WILD-008": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      }
+    },
+    "SYN-R1": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "SYN-R2": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    },
+    "SYN-R3": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      }
+    },
+    "SYN-R4": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      }
+    },
+    "SYN-N1": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      }
+    },
+    "SYN-R5": {
+      "codeql-stock": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-lab": {
+        "vulnerable_flagged": false,
+        "secure_flagged": false
+      },
+      "semgrep-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "semgrep-lab+refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-refined": {
+        "vulnerable_flagged": true,
+        "secure_flagged": true
+      },
+      "codeql-v2": {
+        "vulnerable_flagged": true,
+        "secure_flagged": false
+      }
+    }
+  },
+  "strata_sizes": {
+    "development": 11,
+    "held_out": 9,
+    "lab_ports": 8,
+    "guard_patterns": 7,
+    "real": 5,
+    "field": 8,
+    "layered": 5,
+    "new_shape": 1,
+    "original_20": 20,
+    "all_original": 34,
+    "all_variants": 117
+  }
+}

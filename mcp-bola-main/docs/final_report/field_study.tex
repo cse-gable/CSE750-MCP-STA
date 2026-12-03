@@ -1,14 +1,16 @@
+% \add is defined in final_report.tex; fall back to plain text elsewhere.
+\providecommand{\add}[1]{#1}
 % ===========================================================================
 \section{Field Study: Open-Source MCP Servers}
 \label{sec:field}
 
-\paragraph{Setup.} GitHub code search for MCP tool decorators combined with
+\paragraph{Setup.} \add{This study evaluates the frozen detectors (Semgrep refined and CodeQL v1); CodeQL v2 has not yet been run on the field corpus.} GitHub code search for MCP tool decorators combined with
 selector-like parameter names (\texttt{user\_id}, \texttt{tenant\_id}, \ldots) found
 7,012 Python repositories. Within a 9-hour budget, ordered by search relevance and
 stars, we cloned 637 and classified each by regex signals of identity, storage and
 tenancy. We ran the frozen detectors on 366: the 314 that have a selector-taking tool and are not
 delegating wrappers, plus a 1-in-4 sample (52) of those that are. The census covered
-105,940 tool functions, 63,905 of which take a selector-like parameter; the analysed
+105,940 tool functions, 63,905 of which take a selector-like parameter; the analyzed
 repositories total 47.3M lines. No repository code was
 installed or executed.
 
@@ -20,7 +22,7 @@ alerts than tool functions (55,149 vs.\ 42,078).
 \paragraph{Precision.} We grouped alerts by handler and drew a stratified random
 sample of 60 groups from multi-principal repositories: 15 where both refined detectors
 agree, 15 from each refined detector alone, and 15 from the lab rules alone, at most
-one per repository per stratum (51 repositories). Each group was labelled from the
+one per repository per stratum (51 repositories). Each group was labeled from the
 source at the scanned commit against our threat model
 (Table~\ref{tab:field}). \textbf{Four of 60 are real BOLAs: 6.7\% (Wilson 95\%:
 2.6--15.9\%).} Every stratum scored exactly 1 of 15, so agreement between the two
@@ -41,7 +43,7 @@ Label & $n$ & Typical cause \\
 TP & 4 & Caller-chosen id loads another tenant's object; no principal comparison \\
 FP: guarded & 23 & Owner/tenant-scoped query or \texttt{authorize(\ldots)} in a helper; principal from a token or claims object the detectors do not recognize \\
 FP: single principal & 19 & Local, stdio or operator-credential server: there is no second principal to attack \\
-FP: not an object & 10 & Public catalogue data, echo in a test, or not an MCP tool \\
+FP: not an object & 10 & Public catalog data, echo in a test, or not an MCP tool \\
 FP: upstream authorization & 4 & Selector forwarded to an API that authorizes the caller's own token \\
 \bottomrule
 \end{tabularx}
@@ -51,24 +53,24 @@ FP: upstream authorization & 4 & Selector forwarded to an API that authorizes th
 \end{table}
 
 \paragraph{Recall on real fixes.} Among 28 MCP authorization advisories, Langflow's
-CVE-2026-105699 is a textbook Python MCP BOLA: an authenticated user's
+CVE-2026-105699 is a typical Python MCP BOLA: an authenticated user's
 \texttt{resources/read} request names another user's flow file, which is read without
 an ownership check. No configuration raises an alert on the vulnerable or the fixed
 code: the handler uses the low-level \texttt{@server.read\_resource()} API rather
-than a tool, and the principal comes from a \texttt{ContextVar}. The clearest mined fix
-commit, in a memory server, adds a tenant check to a tool's
+than a tool, and the principal comes from a \texttt{ContextVar}. The second case, a fix
+commit mined from a memory server, adds a tenant check to a tool's
 \emph{cascading} delete of child objects. Both refined detectors flag that function
 identically before and after the fix, because the bug is in a transitive object they
 do not model. Recall on these two real fixes is 0/2.
 
-\paragraph{What changes in the wild.} The benchmark results do not transfer, for
-measurable reasons. (1)~\emph{The principal model, not the guard model, is the
+\paragraph{Why the results do not transfer.} We identify three measurable
+causes. (1)~\emph{The principal model, not the guard model, is the
 binding constraint.} Our detectors recognize a guard only if it involves the
 principal, and they know the principal only as \texttt{current\_principal()}. Real
 servers obtain it from access tokens, claims dictionaries, request contexts and
-\texttt{ContextVar}s. With no principal recognized, no guard can be, so nearly every
-selector that reaches an effect is reported, the same gap the SDK study exposed. (2)~\emph{Deployment matters.} A third of the false positives come from
+\texttt{ContextVar}s. With no principal recognized, no guard can be recognized either, so nearly every
+selector that reaches an effect is reported. This is the same gap the SDK study exposed. (2)~\emph{Deployment matters.} A third of the false positives come from
 servers with a single principal. Restricting the sample to servers meant to be
 multi-user doubles precision, to 12.1\% (4/33). (3)~\emph{The source model is too
 narrow.} Resource handlers, the low-level server API and cascading effects are
-outside it, and the one real CVE we tested sits exactly there.
+outside it, and the one real CVE we tested falls in this gap.
