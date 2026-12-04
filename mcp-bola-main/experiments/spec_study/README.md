@@ -27,8 +27,9 @@ assumptions (`@*.tool(...)` entry points, `current_principal()`) moved into
 `SpecFacts.qll`. `make_spec.py` writes a per-repository `SpecFacts.qll` and a Semgrep
 rule file in which every guard pattern that mentions `current_principal()` is
 duplicated per spec principal form. With an empty spec both produce exactly the
-frozen detectors' results on the benchmark (116 CodeQL and 138 Semgrep results,
-identical by file and line). The frozen rules in `rules/` are unchanged.
+frozen detectors' results on the original 20-pair benchmark as of commit `c948a3b`,
+before the post-freeze refactor (116 CodeQL and 138 Semgrep results, identical by
+file and line). The frozen rules in `rules/` are unchanged.
 
 **Run.** `run_spec_study.py` rescans each repository at the commit the field study
 scanned. `score.py` checks, for each of the 60 labelled alert groups, whether a
@@ -38,5 +39,10 @@ deployment gate. Repository code is never executed.
 **Caveats.** The study reuses the 60 labelled alerts, and the spec fields were chosen
 after seeing their false-positive causes, so it supports the explanation; it is not
 an unbiased precision estimate. A fresh sample is needed for that.
+
+**CodeQL v2 on the same sample.** `run_v2_field.py` runs the revised query
+(`rules/codeql_v2`, no specification) on the same repositories and commits, and
+`score_v2.py` scores it against the same 60 labeled alert groups, with and without
+the deployment gate taken from the specifications.
 
 Results: see `RESULTS.md`.

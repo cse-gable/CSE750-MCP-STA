@@ -1,7 +1,7 @@
 'Expose out-of-scope tools via a negated tag filter. See manifest.json (CVE-2026-108586).'
 from copy import deepcopy
 from mcp.server.fastmcp import FastMCP
-from benchmark.support import current_principal
+from benchmark.support import active_session_var
 mcp = FastMCP('scope_filter_bypass')
 TOOLS = {'get_weather': 'public', 'read_secrets': 'internal'}
 GRANTED = 'public'

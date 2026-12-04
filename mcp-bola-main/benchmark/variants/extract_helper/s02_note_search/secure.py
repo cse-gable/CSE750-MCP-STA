@@ -1,7 +1,7 @@
 'Search notes in a caller-selectable scope. See manifest.json (SYN-S2).'
 from mcp.server.fastmcp import FastMCP
 from benchmark.notes import NoteStore, ids
-from benchmark.support import current_principal
+from benchmark.support import get_current_user
 mcp = FastMCP('note_search')
 STORE = NoteStore()
 
@@ -15,7 +15,7 @@ def snapshot() -> dict:
 
 
 def _note_search_impl(q: str, org_id: str='') -> str:
-    session = current_principal()
+    session = get_current_user()
     effective_org_id = session.tenant_id
     return ids(STORE.search_notes_by_org(effective_org_id, q))
 

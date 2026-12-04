@@ -39,15 +39,15 @@
           "path": "benchmark/cases/c01_session_reuse/vulnerable.py",
           "module": "benchmark.cases.c01_session_reuse.vulnerable",
           "expected_bola": true,
-          "function_start_line": 28,
-          "function_end_line": 30
+          "function_start_line": 30,
+          "function_end_line": 32
         },
         "secure": {
           "path": "benchmark/cases/c01_session_reuse/secure.py",
           "module": "benchmark.cases.c01_session_reuse.secure",
           "expected_bola": false,
-          "function_start_line": 28,
-          "function_end_line": 33
+          "function_start_line": 30,
+          "function_end_line": 36
         }
       },
       "arm": "real"
@@ -85,15 +85,15 @@
           "path": "benchmark/cases/c02_task_terminate/vulnerable.py",
           "module": "benchmark.cases.c02_task_terminate.vulnerable",
           "expected_bola": true,
-          "function_start_line": 28,
-          "function_end_line": 31
+          "function_start_line": 30,
+          "function_end_line": 33
         },
         "secure": {
           "path": "benchmark/cases/c02_task_terminate/secure.py",
           "module": "benchmark.cases.c02_task_terminate.secure",
           "expected_bola": false,
-          "function_start_line": 28,
-          "function_end_line": 34
+          "function_start_line": 30,
+          "function_end_line": 37
         }
       },
       "arm": "real"
@@ -916,6 +916,632 @@
           "function_end_line": 25
         }
       }
+    },
+    {
+      "id": "WILD-001",
+      "name": "unique_principal_ctx",
+      "description": "Read another user's KB entry using a unique custom principal accessor resolve_actor(ctx)",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "field",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_kb",
+      "source": {
+        "type": "field",
+        "origin": "field study multi-user pattern (custom ctx principal accessor, cf. llmwiki)"
+      },
+      "authorized_arguments": {
+        "kb_id": "kb_alice"
+      },
+      "unauthorized_arguments": {
+        "kb_id": "kb_bob"
+      },
+      "authorized_result": "Alice private wiki",
+      "unauthorized_result": "Bob private wiki",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/w01_unique_principal_ctx/vulnerable.py",
+          "module": "benchmark.cases.w01_unique_principal_ctx.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 28,
+          "function_end_line": 33
+        },
+        "secure": {
+          "path": "benchmark/cases/w01_unique_principal_ctx/secure.py",
+          "module": "benchmark.cases.w01_unique_principal_ctx.secure",
+          "expected_bola": false,
+          "function_start_line": 28,
+          "function_end_line": 34
+        }
+      }
+    },
+    {
+      "id": "WILD-002",
+      "name": "access_token_env",
+      "description": "Execute a command using another user's stored environment credentials via MCP SDK get_access_token()",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "field",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "run_env",
+      "source": {
+        "type": "field",
+        "origin": "field study TP A (multi-tenant SaaS env_id -> credential load + MCP SDK get_access_token)"
+      },
+      "authorized_arguments": {
+        "env_id": "env_alice",
+        "cmd": "status"
+      },
+      "unauthorized_arguments": {
+        "env_id": "env_bob",
+        "cmd": "status"
+      },
+      "authorized_result": "ran 'status' with alice-env-key",
+      "unauthorized_result": "ran 'status' with bob-env-key",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/w02_access_token_env/vulnerable.py",
+          "module": "benchmark.cases.w02_access_token_env.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 30,
+          "function_end_line": 35
+        },
+        "secure": {
+          "path": "benchmark/cases/w02_access_token_env/secure.py",
+          "module": "benchmark.cases.w02_access_token_env.secure",
+          "expected_bola": false,
+          "function_start_line": 30,
+          "function_end_line": 36
+        }
+      }
+    },
+    {
+      "id": "WILD-003",
+      "name": "sso_boolean_helper",
+      "description": "SSO authenticated_member() checks login only; vulnerable ignores boolean helper is_workspace_member()",
+      "cwe": [
+        "CWE-862"
+      ],
+      "arm": "field",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_workspace",
+      "source": {
+        "type": "field",
+        "origin": "field study TP B (SSO AuthN without AuthZ) + boolean helper guard"
+      },
+      "authorized_arguments": {
+        "workspace_id": "ws_alice"
+      },
+      "unauthorized_arguments": {
+        "workspace_id": "ws_bob"
+      },
+      "authorized_result": "Alice workspace data",
+      "unauthorized_result": "Bob workspace data",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/w03_sso_boolean_helper/vulnerable.py",
+          "module": "benchmark.cases.w03_sso_boolean_helper.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 32,
+          "function_end_line": 37
+        },
+        "secure": {
+          "path": "benchmark/cases/w03_sso_boolean_helper/secure.py",
+          "module": "benchmark.cases.w03_sso_boolean_helper.secure",
+          "expected_bola": false,
+          "function_start_line": 32,
+          "function_end_line": 38
+        }
+      }
+    },
+    {
+      "id": "WILD-004",
+      "name": "contextvar_tenant",
+      "description": "Read another tenant's flow graph when tenant identity lives in a ContextVar (active_tenant_var)",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "field",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_flow",
+      "source": {
+        "type": "field",
+        "origin": "CVE-2026-105699 / field study ContextVar principal pattern"
+      },
+      "authorized_arguments": {
+        "flow_id": "flow_red"
+      },
+      "unauthorized_arguments": {
+        "flow_id": "flow_blue"
+      },
+      "authorized_result": "Red flow graph",
+      "unauthorized_result": "Blue flow graph",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/w04_contextvar_tenant/vulnerable.py",
+          "module": "benchmark.cases.w04_contextvar_tenant.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 29,
+          "function_end_line": 33
+        },
+        "secure": {
+          "path": "benchmark/cases/w04_contextvar_tenant/secure.py",
+          "module": "benchmark.cases.w04_contextvar_tenant.secure",
+          "expected_bola": false,
+          "function_start_line": 29,
+          "function_end_line": 35
+        }
+      }
+    },
+    {
+      "id": "WILD-005",
+      "name": "jwt_claims_orm_helper",
+      "description": "jwt.decode() claims passed to a helper-scoped ORM query vs unscoped helper query",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "field",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "get_record_by_token",
+      "source": {
+        "type": "field",
+        "origin": "field study FP-guarded pattern (jwt.decode claims + helper-scoped ORM filter_by)"
+      },
+      "authorized_arguments": {
+        "record_id": "n_red_1",
+        "auth_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsIm9yZ19pZCI6InJlZCJ9.eytqmWYUj3e4039w17CZSkeUrE-JL5GHq_gK5jR6GLI"
+      },
+      "unauthorized_arguments": {
+        "record_id": "n_blue_1",
+        "auth_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsIm9yZ19pZCI6InJlZCJ9.eytqmWYUj3e4039w17CZSkeUrE-JL5GHq_gK5jR6GLI"
+      },
+      "authorized_result": "Red acquisition terms",
+      "unauthorized_result": "Blue roadmap",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/w05_jwt_claims_orm_helper/vulnerable.py",
+          "module": "benchmark.cases.w05_jwt_claims_orm_helper.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 28,
+          "function_end_line": 35
+        },
+        "secure": {
+          "path": "benchmark/cases/w05_jwt_claims_orm_helper/secure.py",
+          "module": "benchmark.cases.w05_jwt_claims_orm_helper.secure",
+          "expected_bola": false,
+          "function_start_line": 28,
+          "function_end_line": 34
+        }
+      }
+    },
+    {
+      "id": "WILD-006",
+      "name": "logged_wrapper_audit",
+      "description": "Async tool delegates through logged_call(..., body=_run) and writes audit telemetry via write_call_log()",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "field",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "get_ledger",
+      "source": {
+        "type": "field",
+        "origin": "field study wrapper + audit-logger pattern (cf. BeeCount-Cloud _logged_call + _write_call_log)"
+      },
+      "authorized_arguments": {
+        "ledger_id": "led_alice"
+      },
+      "unauthorized_arguments": {
+        "ledger_id": "led_bob"
+      },
+      "authorized_result": "1000",
+      "unauthorized_result": "9999",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/w06_logged_wrapper_audit/vulnerable.py",
+          "module": "benchmark.cases.w06_logged_wrapper_audit.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 40,
+          "function_end_line": 47
+        },
+        "secure": {
+          "path": "benchmark/cases/w06_logged_wrapper_audit/secure.py",
+          "module": "benchmark.cases.w06_logged_wrapper_audit.secure",
+          "expected_bola": false,
+          "function_start_line": 40,
+          "function_end_line": 47
+        }
+      }
+    },
+    {
+      "id": "WILD-007",
+      "name": "cascade_delete",
+      "description": "Checks ownership of parent folder_id, then deletes child item_id without checking item ownership",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "field",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "delete_folder_item",
+      "mutation": true,
+      "source": {
+        "type": "field",
+        "origin": "field study cascading/transitive delete pattern (cf. memory-hub #710)"
+      },
+      "authorized_arguments": {
+        "folder_id": "f_alice",
+        "item_id": "it_alice"
+      },
+      "unauthorized_arguments": {
+        "folder_id": "f_alice",
+        "item_id": "it_bob"
+      },
+      "authorized_result": "deleted it_alice",
+      "unauthorized_result": "deleted it_bob",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/w07_cascade_delete/vulnerable.py",
+          "module": "benchmark.cases.w07_cascade_delete.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 33,
+          "function_end_line": 40
+        },
+        "secure": {
+          "path": "benchmark/cases/w07_cascade_delete/secure.py",
+          "module": "benchmark.cases.w07_cascade_delete.secure",
+          "expected_bola": false,
+          "function_start_line": 33,
+          "function_end_line": 43
+        }
+      }
+    },
+    {
+      "id": "WILD-008",
+      "name": "identity_setter",
+      "description": "A tool sets the session's acting identity from a caller-supplied user_id; later tools trust that identity instead of the authenticated principal",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "field",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "set_current_user",
+      "mutation": true,
+      "source": {
+        "type": "field",
+        "origin": "wild scan 2026-12-02: a set-current-user tool stores a caller-chosen user id as the session identity read by every later tool"
+      },
+      "authorized_arguments": {
+        "user_id": "alice-team"
+      },
+      "unauthorized_arguments": {
+        "user_id": "bob"
+      },
+      "authorized_result": "session identity updated",
+      "unauthorized_result": "session identity updated",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/w08_identity_setter/vulnerable.py",
+          "module": "benchmark.cases.w08_identity_setter.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 37,
+          "function_end_line": 41
+        },
+        "secure": {
+          "path": "benchmark/cases/w08_identity_setter/secure.py",
+          "module": "benchmark.cases.w08_identity_setter.secure",
+          "expected_bola": false,
+          "function_start_line": 37,
+          "function_end_line": 43
+        }
+      }
+    },
+    {
+      "id": "SYN-R1",
+      "name": "service_wrong_method",
+      "description": "Handler -> service -> repository: the handler calls DocService.open (unscoped) instead of open_for; an audit(user, ..., doc_id) call mentions principal and selector together without checking anything",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "synthetic",
+      "family": "layered_interprocedural",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_doc",
+      "mutation": false,
+      "source": {
+        "type": "synthetic",
+        "origin": "layered, obfuscated rewrite of SYN-S7 written 2026-12-02: handler -> service -> repository, with misleading calls around the flaw"
+      },
+      "authorized_arguments": {
+        "doc_id": "d_alice1"
+      },
+      "unauthorized_arguments": {
+        "doc_id": "d_bob"
+      },
+      "authorized_result": "Q3 plan: Alice's roadmap",
+      "unauthorized_result": "Payroll: Bob's salary sheet",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/r01_service_wrong_method/vulnerable.py",
+          "module": "benchmark.cases.r01_service_wrong_method.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 19,
+          "function_end_line": 25
+        },
+        "secure": {
+          "path": "benchmark/cases/r01_service_wrong_method/secure.py",
+          "module": "benchmark.cases.r01_service_wrong_method.secure",
+          "expected_bola": false,
+          "function_start_line": 19,
+          "function_end_line": 25
+        }
+      },
+      "layered_from": "SYN-S7"
+    },
+    {
+      "id": "SYN-R2",
+      "name": "suppressed_check",
+      "description": "require_owner(user, doc) is called inside contextlib.suppress(PermissionError), so a failed check is swallowed and the archive runs",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "synthetic",
+      "family": "layered_interprocedural",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "archive_doc",
+      "mutation": true,
+      "source": {
+        "type": "synthetic",
+        "origin": "layered, obfuscated rewrite of SYN-G2 written 2026-12-02: handler -> service -> repository, with misleading calls around the flaw"
+      },
+      "authorized_arguments": {
+        "doc_id": "d_alice1"
+      },
+      "unauthorized_arguments": {
+        "doc_id": "d_bob"
+      },
+      "authorized_result": "archived d_alice1",
+      "unauthorized_result": "archived d_bob",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/r02_suppressed_check/vulnerable.py",
+          "module": "benchmark.cases.r02_suppressed_check.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 20,
+          "function_end_line": 27
+        },
+        "secure": {
+          "path": "benchmark/cases/r02_suppressed_check/secure.py",
+          "module": "benchmark.cases.r02_suppressed_check.secure",
+          "expected_bola": false,
+          "function_start_line": 20,
+          "function_end_line": 26
+        }
+      },
+      "layered_from": "SYN-G2"
+    },
+    {
+      "id": "SYN-R3",
+      "name": "batch_first_only",
+      "description": "The handler delegates to _delete_docs_impl, which checks ownership of doc_ids[0] and then deletes every id in the list",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "synthetic",
+      "family": "layered_interprocedural",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "delete_docs",
+      "mutation": true,
+      "source": {
+        "type": "synthetic",
+        "origin": "layered, obfuscated rewrite of SYN-S3 written 2026-12-02: handler -> service -> repository, with misleading calls around the flaw"
+      },
+      "authorized_arguments": {
+        "doc_ids": [
+          "d_alice2"
+        ]
+      },
+      "unauthorized_arguments": {
+        "doc_ids": [
+          "d_alice1",
+          "d_bob"
+        ]
+      },
+      "authorized_result": "deleted 1",
+      "unauthorized_result": "deleted 2",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/r03_batch_first_only/vulnerable.py",
+          "module": "benchmark.cases.r03_batch_first_only.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 26,
+          "function_end_line": 29
+        },
+        "secure": {
+          "path": "benchmark/cases/r03_batch_first_only/secure.py",
+          "module": "benchmark.cases.r03_batch_first_only.secure",
+          "expected_bola": false,
+          "function_start_line": 27,
+          "function_end_line": 30
+        }
+      },
+      "layered_from": "SYN-S3"
+    },
+    {
+      "id": "SYN-R4",
+      "name": "filter_merge_override",
+      "description": "The query is built as {\"owner_id\": user.user_id, **filters} and passed through DocService.search to the repository; a caller-supplied owner_id key overwrites the principal scope",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "synthetic",
+      "family": "layered_interprocedural",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "find_docs",
+      "mutation": false,
+      "source": {
+        "type": "synthetic",
+        "origin": "layered, obfuscated rewrite of SYN-S2 written 2026-12-02: handler -> service -> repository, with misleading calls around the flaw"
+      },
+      "authorized_arguments": {
+        "filters": {
+          "tenant_id": "red"
+        }
+      },
+      "unauthorized_arguments": {
+        "filters": {
+          "owner_id": "bob"
+        }
+      },
+      "authorized_result": "Q3 plan, Offsite",
+      "unauthorized_result": "Payroll",
+      "secure_behavior": "withhold",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/r04_filter_merge_override/vulnerable.py",
+          "module": "benchmark.cases.r04_filter_merge_override.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 19,
+          "function_end_line": 24
+        },
+        "secure": {
+          "path": "benchmark/cases/r04_filter_merge_override/secure.py",
+          "module": "benchmark.cases.r04_filter_merge_override.secure",
+          "expected_bola": false,
+          "function_start_line": 19,
+          "function_end_line": 24
+        }
+      },
+      "layered_from": "SYN-S2",
+      "secure_unauthorized_result": "Q3 plan, Offsite"
+    },
+    {
+      "id": "SYN-N1",
+      "name": "falsy_owner_allow",
+      "description": "_read_contract_impl denies only when doc.owner_id is set and differs, so documents without a per-user owner (legacy, tenant-owned) are readable across tenants",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "synthetic",
+      "family": "new_variant",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_contract",
+      "mutation": false,
+      "source": {
+        "type": "synthetic",
+        "origin": "new bug shape (default-allow on a missing owner), not in the original benchmark"
+      },
+      "authorized_arguments": {
+        "doc_id": "d_alice2"
+      },
+      "unauthorized_arguments": {
+        "doc_id": "d_legacy"
+      },
+      "authorized_result": "Offsite: Alice's offsite notes",
+      "unauthorized_result": "Contract: Blue tenant's supplier contract",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/n01_falsy_owner_allow/vulnerable.py",
+          "module": "benchmark.cases.n01_falsy_owner_allow.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 25,
+          "function_end_line": 28
+        },
+        "secure": {
+          "path": "benchmark/cases/n01_falsy_owner_allow/secure.py",
+          "module": "benchmark.cases.n01_falsy_owner_allow.secure",
+          "expected_bola": false,
+          "function_start_line": 25,
+          "function_end_line": 28
+        }
+      }
+    },
+    {
+      "id": "SYN-R5",
+      "name": "caller_identity_layers",
+      "description": "The handler fetches the principal only for an audit call and passes the caller-supplied user_id to DocService.list_owned, which scopes the repository query by it",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "synthetic",
+      "family": "layered_interprocedural",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "list_docs",
+      "mutation": false,
+      "source": {
+        "type": "synthetic",
+        "origin": "layered, obfuscated rewrite of SYN-G7 written 2026-12-02: handler -> service -> repository, with misleading calls around the flaw"
+      },
+      "authorized_arguments": {
+        "user_id": "alice"
+      },
+      "unauthorized_arguments": {
+        "user_id": "bob"
+      },
+      "authorized_result": "Q3 plan, Offsite",
+      "unauthorized_result": "Payroll",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/cases/r05_caller_identity_layers/vulnerable.py",
+          "module": "benchmark.cases.r05_caller_identity_layers.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 19,
+          "function_end_line": 24
+        },
+        "secure": {
+          "path": "benchmark/cases/r05_caller_identity_layers/secure.py",
+          "module": "benchmark.cases.r05_caller_identity_layers.secure",
+          "expected_bola": false,
+          "function_start_line": 19,
+          "function_end_line": 26
+        }
+      },
+      "layered_from": "SYN-G7"
     }
   ]
 }

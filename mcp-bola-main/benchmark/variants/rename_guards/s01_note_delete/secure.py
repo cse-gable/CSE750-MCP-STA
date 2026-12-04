@@ -1,7 +1,7 @@
 'Delete a note resolved by caller-supplied id. See manifest.json (SYN-S1).'
 from mcp.server.fastmcp import FastMCP
 from benchmark.notes import NoteStore, require_org_access as verify_scope
-from benchmark.support import current_principal
+from benchmark.support import get_current_user
 mcp = FastMCP('note_delete')
 STORE = NoteStore()
 
@@ -17,7 +17,7 @@ def snapshot() -> dict:
 @mcp.tool()
 def note_delete(note_id: str) -> str:
     """Delete a note by id."""
-    session = current_principal()
+    session = get_current_user()
     note = STORE.get_note(note_id)
     if note is None:
         raise LookupError(f'no such note: {note_id}')

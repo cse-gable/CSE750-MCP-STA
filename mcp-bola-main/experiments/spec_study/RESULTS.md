@@ -75,3 +75,37 @@ these two cases were written from the vulnerable files only.
 3. This reuses the 60 labelled alerts, and the specification fields were chosen after
    seeing their causes. It supports the explanation; a fresh sample is needed for an
    unbiased precision estimate.
+
+## CodeQL v2 on the same sample (run of 2026-12-04)
+
+`rules/codeql_v2/McpBolaV2.ql`, unchanged and without a specification, run by
+`run_v2_field.py` on the same repositories and commits and scored by `score_v2.py`.
+On two repositories, one of them a 1.8 MB checkout, v2's query evaluation used more
+than 9 GB of disk and was stopped, so 58 of the 60 labeled groups are scored. Both
+unscored groups are false positives (one guarded, one upstream authorization).
+
+| Label (scored) | v2 | v2 + deployment gate |
+|---|---|---|
+| TP (4) | 1 | 1 |
+| FP-guarded (22) | 9 | 9 |
+| FP-single-principal (19) | 11 | 0 |
+| FP-not-object (10) | 0 | 0 |
+| FP-upstream-authz (3) | 3 | 2 |
+| **Kept / precision** | 24 / 4.2% [0.7, 20.2] | 12 / 8.3% [1.5, 35.4] |
+
+- v2 recognizes many of the guards the specification could not: it still flags only
+  9 of the 22 scored guarded groups, against 22 of 23 with the specification.
+- It keeps 1 of the 4 true positives. The REST route is outside both CodeQL
+  queries' sources, and v1 also missed the SSO case. v2 no longer flags the
+  unauthenticated server's tool that trusts a caller-supplied organization id, which
+  v1 found. The cause is not yet known.
+- Volume, on the 47 repositories with valid v1 records: median 46 v2 alerts per
+  repository against 74 for v1, but 8,870 in total against 7,781. v2 also raises 186
+  alert groups that no frozen detector raised.
+- Real fixes: v2 raises no alert on either version of either case. The Langflow
+  handler's selector is named `uri`, which the selector-name heuristic does not
+  match, and the memory server's cascade is not reported.
+
+The two approaches are complementary on this sample. v2's guard models clear false
+positives that the specification cannot. The specification keeps the recall and
+supplies the deployment fact, which v2 lacks.

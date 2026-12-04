@@ -518,15 +518,15 @@
           "path": "benchmark/variants/extract_helper/c01_session_reuse/vulnerable.py",
           "module": "benchmark.variants.extract_helper.c01_session_reuse.vulnerable",
           "expected_bola": true,
-          "function_start_line": 27,
-          "function_end_line": 29
+          "function_start_line": 29,
+          "function_end_line": 31
         },
         "secure": {
           "path": "benchmark/variants/extract_helper/c01_session_reuse/secure.py",
           "module": "benchmark.variants.extract_helper.c01_session_reuse.secure",
           "expected_bola": false,
-          "function_start_line": 30,
-          "function_end_line": 32
+          "function_start_line": 33,
+          "function_end_line": 35
         }
       },
       "arm": "variant",
@@ -567,15 +567,15 @@
           "path": "benchmark/variants/extract_helper/c02_task_terminate/vulnerable.py",
           "module": "benchmark.variants.extract_helper.c02_task_terminate.vulnerable",
           "expected_bola": true,
-          "function_start_line": 28,
-          "function_end_line": 30
+          "function_start_line": 30,
+          "function_end_line": 32
         },
         "secure": {
           "path": "benchmark/variants/extract_helper/c02_task_terminate/secure.py",
           "module": "benchmark.variants.extract_helper.c02_task_terminate.secure",
           "expected_bola": false,
-          "function_start_line": 31,
-          "function_end_line": 33
+          "function_start_line": 34,
+          "function_end_line": 36
         }
       },
       "arm": "variant",
@@ -1457,6 +1457,330 @@
       "transform": "extract_helper"
     },
     {
+      "id": "WILD-001~extract_helper",
+      "name": "unique_principal_ctx",
+      "description": "Read another user's KB entry using a unique custom principal accessor resolve_actor(ctx)",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_kb",
+      "source": {
+        "type": "field",
+        "origin": "field study multi-user pattern (custom ctx principal accessor, cf. llmwiki)"
+      },
+      "authorized_arguments": {
+        "kb_id": "kb_alice"
+      },
+      "unauthorized_arguments": {
+        "kb_id": "kb_bob"
+      },
+      "authorized_result": "Alice private wiki",
+      "unauthorized_result": "Bob private wiki",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/extract_helper/w01_unique_principal_ctx/vulnerable.py",
+          "module": "benchmark.variants.extract_helper.w01_unique_principal_ctx.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 30,
+          "function_end_line": 32
+        },
+        "secure": {
+          "path": "benchmark/variants/extract_helper/w01_unique_principal_ctx/secure.py",
+          "module": "benchmark.variants.extract_helper.w01_unique_principal_ctx.secure",
+          "expected_bola": false,
+          "function_start_line": 31,
+          "function_end_line": 33
+        }
+      },
+      "parent": "WILD-001",
+      "parent_arm": "field",
+      "transform": "extract_helper"
+    },
+    {
+      "id": "WILD-002~extract_helper",
+      "name": "access_token_env",
+      "description": "Execute a command using another user's stored environment credentials via MCP SDK get_access_token()",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "run_env",
+      "source": {
+        "type": "field",
+        "origin": "field study TP A (multi-tenant SaaS env_id -> credential load + MCP SDK get_access_token)"
+      },
+      "authorized_arguments": {
+        "env_id": "env_alice",
+        "cmd": "status"
+      },
+      "unauthorized_arguments": {
+        "env_id": "env_bob",
+        "cmd": "status"
+      },
+      "authorized_result": "ran 'status' with alice-env-key",
+      "unauthorized_result": "ran 'status' with bob-env-key",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/extract_helper/w02_access_token_env/vulnerable.py",
+          "module": "benchmark.variants.extract_helper.w02_access_token_env.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 32,
+          "function_end_line": 34
+        },
+        "secure": {
+          "path": "benchmark/variants/extract_helper/w02_access_token_env/secure.py",
+          "module": "benchmark.variants.extract_helper.w02_access_token_env.secure",
+          "expected_bola": false,
+          "function_start_line": 33,
+          "function_end_line": 35
+        }
+      },
+      "parent": "WILD-002",
+      "parent_arm": "field",
+      "transform": "extract_helper"
+    },
+    {
+      "id": "WILD-003~extract_helper",
+      "name": "sso_boolean_helper",
+      "description": "SSO authenticated_member() checks login only; vulnerable ignores boolean helper is_workspace_member()",
+      "cwe": [
+        "CWE-862"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_workspace",
+      "source": {
+        "type": "field",
+        "origin": "field study TP B (SSO AuthN without AuthZ) + boolean helper guard"
+      },
+      "authorized_arguments": {
+        "workspace_id": "ws_alice"
+      },
+      "unauthorized_arguments": {
+        "workspace_id": "ws_bob"
+      },
+      "authorized_result": "Alice workspace data",
+      "unauthorized_result": "Bob workspace data",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/extract_helper/w03_sso_boolean_helper/vulnerable.py",
+          "module": "benchmark.variants.extract_helper.w03_sso_boolean_helper.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 34,
+          "function_end_line": 36
+        },
+        "secure": {
+          "path": "benchmark/variants/extract_helper/w03_sso_boolean_helper/secure.py",
+          "module": "benchmark.variants.extract_helper.w03_sso_boolean_helper.secure",
+          "expected_bola": false,
+          "function_start_line": 35,
+          "function_end_line": 37
+        }
+      },
+      "parent": "WILD-003",
+      "parent_arm": "field",
+      "transform": "extract_helper"
+    },
+    {
+      "id": "WILD-004~extract_helper",
+      "name": "contextvar_tenant",
+      "description": "Read another tenant's flow graph when tenant identity lives in a ContextVar (active_tenant_var)",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_flow",
+      "source": {
+        "type": "field",
+        "origin": "CVE-2026-105699 / field study ContextVar principal pattern"
+      },
+      "authorized_arguments": {
+        "flow_id": "flow_red"
+      },
+      "unauthorized_arguments": {
+        "flow_id": "flow_blue"
+      },
+      "authorized_result": "Red flow graph",
+      "unauthorized_result": "Blue flow graph",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/extract_helper/w04_contextvar_tenant/vulnerable.py",
+          "module": "benchmark.variants.extract_helper.w04_contextvar_tenant.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 30,
+          "function_end_line": 32
+        },
+        "secure": {
+          "path": "benchmark/variants/extract_helper/w04_contextvar_tenant/secure.py",
+          "module": "benchmark.variants.extract_helper.w04_contextvar_tenant.secure",
+          "expected_bola": false,
+          "function_start_line": 32,
+          "function_end_line": 34
+        }
+      },
+      "parent": "WILD-004",
+      "parent_arm": "field",
+      "transform": "extract_helper"
+    },
+    {
+      "id": "WILD-005~extract_helper",
+      "name": "jwt_claims_orm_helper",
+      "description": "jwt.decode() claims passed to a helper-scoped ORM query vs unscoped helper query",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "get_record_by_token",
+      "source": {
+        "type": "field",
+        "origin": "field study FP-guarded pattern (jwt.decode claims + helper-scoped ORM filter_by)"
+      },
+      "authorized_arguments": {
+        "record_id": "n_red_1",
+        "auth_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsIm9yZ19pZCI6InJlZCJ9.eytqmWYUj3e4039w17CZSkeUrE-JL5GHq_gK5jR6GLI"
+      },
+      "unauthorized_arguments": {
+        "record_id": "n_blue_1",
+        "auth_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsIm9yZ19pZCI6InJlZCJ9.eytqmWYUj3e4039w17CZSkeUrE-JL5GHq_gK5jR6GLI"
+      },
+      "authorized_result": "Red acquisition terms",
+      "unauthorized_result": "Blue roadmap",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/extract_helper/w05_jwt_claims_orm_helper/vulnerable.py",
+          "module": "benchmark.variants.extract_helper.w05_jwt_claims_orm_helper.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 36,
+          "function_end_line": 38
+        },
+        "secure": {
+          "path": "benchmark/variants/extract_helper/w05_jwt_claims_orm_helper/secure.py",
+          "module": "benchmark.variants.extract_helper.w05_jwt_claims_orm_helper.secure",
+          "expected_bola": false,
+          "function_start_line": 35,
+          "function_end_line": 37
+        }
+      },
+      "parent": "WILD-005",
+      "parent_arm": "field",
+      "transform": "extract_helper"
+    },
+    {
+      "id": "WILD-006~extract_helper",
+      "name": "logged_wrapper_audit",
+      "description": "Async tool delegates through logged_call(..., body=_run) and writes audit telemetry via write_call_log()",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "get_ledger",
+      "source": {
+        "type": "field",
+        "origin": "field study wrapper + audit-logger pattern (cf. BeeCount-Cloud _logged_call + _write_call_log)"
+      },
+      "authorized_arguments": {
+        "ledger_id": "led_alice"
+      },
+      "unauthorized_arguments": {
+        "ledger_id": "led_bob"
+      },
+      "authorized_result": "1000",
+      "unauthorized_result": "9999",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/extract_helper/w06_logged_wrapper_audit/vulnerable.py",
+          "module": "benchmark.variants.extract_helper.w06_logged_wrapper_audit.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 43,
+          "function_end_line": 45
+        },
+        "secure": {
+          "path": "benchmark/variants/extract_helper/w06_logged_wrapper_audit/secure.py",
+          "module": "benchmark.variants.extract_helper.w06_logged_wrapper_audit.secure",
+          "expected_bola": false,
+          "function_start_line": 43,
+          "function_end_line": 45
+        }
+      },
+      "parent": "WILD-006",
+      "parent_arm": "field",
+      "transform": "extract_helper"
+    },
+    {
+      "id": "WILD-007~extract_helper",
+      "name": "cascade_delete",
+      "description": "Checks ownership of parent folder_id, then deletes child item_id without checking item ownership",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "delete_folder_item",
+      "mutation": true,
+      "source": {
+        "type": "field",
+        "origin": "field study cascading/transitive delete pattern (cf. memory-hub #710)"
+      },
+      "authorized_arguments": {
+        "folder_id": "f_alice",
+        "item_id": "it_alice"
+      },
+      "unauthorized_arguments": {
+        "folder_id": "f_alice",
+        "item_id": "it_bob"
+      },
+      "authorized_result": "deleted it_alice",
+      "unauthorized_result": "deleted it_bob",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/extract_helper/w07_cascade_delete/vulnerable.py",
+          "module": "benchmark.variants.extract_helper.w07_cascade_delete.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 34,
+          "function_end_line": 36
+        },
+        "secure": {
+          "path": "benchmark/variants/extract_helper/w07_cascade_delete/secure.py",
+          "module": "benchmark.variants.extract_helper.w07_cascade_delete.secure",
+          "expected_bola": false,
+          "function_start_line": 37,
+          "function_end_line": 39
+        }
+      },
+      "parent": "WILD-007",
+      "parent_arm": "field",
+      "transform": "extract_helper"
+    },
+    {
       "id": "MCP-REAL-001~async_tool",
       "name": "session_reuse",
       "description": "Read another session's buffered data by passing its caller-supplied session id",
@@ -1487,15 +1811,15 @@
           "path": "benchmark/variants/async_tool/c01_session_reuse/vulnerable.py",
           "module": "benchmark.variants.async_tool.c01_session_reuse.vulnerable",
           "expected_bola": true,
-          "function_start_line": 23,
-          "function_end_line": 25
+          "function_start_line": 25,
+          "function_end_line": 27
         },
         "secure": {
           "path": "benchmark/variants/async_tool/c01_session_reuse/secure.py",
           "module": "benchmark.variants.async_tool.c01_session_reuse.secure",
           "expected_bola": false,
-          "function_start_line": 23,
-          "function_end_line": 28
+          "function_start_line": 25,
+          "function_end_line": 31
         }
       },
       "arm": "variant",
@@ -1536,15 +1860,15 @@
           "path": "benchmark/variants/async_tool/c02_task_terminate/vulnerable.py",
           "module": "benchmark.variants.async_tool.c02_task_terminate.vulnerable",
           "expected_bola": true,
-          "function_start_line": 23,
-          "function_end_line": 26
+          "function_start_line": 25,
+          "function_end_line": 28
         },
         "secure": {
           "path": "benchmark/variants/async_tool/c02_task_terminate/secure.py",
           "module": "benchmark.variants.async_tool.c02_task_terminate.secure",
           "expected_bola": false,
-          "function_start_line": 23,
-          "function_end_line": 29
+          "function_start_line": 25,
+          "function_end_line": 32
         }
       },
       "arm": "variant",
@@ -2426,6 +2750,285 @@
       "transform": "async_tool"
     },
     {
+      "id": "WILD-001~async_tool",
+      "name": "unique_principal_ctx",
+      "description": "Read another user's KB entry using a unique custom principal accessor resolve_actor(ctx)",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_kb",
+      "source": {
+        "type": "field",
+        "origin": "field study multi-user pattern (custom ctx principal accessor, cf. llmwiki)"
+      },
+      "authorized_arguments": {
+        "kb_id": "kb_alice"
+      },
+      "unauthorized_arguments": {
+        "kb_id": "kb_bob"
+      },
+      "authorized_result": "Alice private wiki",
+      "unauthorized_result": "Bob private wiki",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/async_tool/w01_unique_principal_ctx/vulnerable.py",
+          "module": "benchmark.variants.async_tool.w01_unique_principal_ctx.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 23,
+          "function_end_line": 28
+        },
+        "secure": {
+          "path": "benchmark/variants/async_tool/w01_unique_principal_ctx/secure.py",
+          "module": "benchmark.variants.async_tool.w01_unique_principal_ctx.secure",
+          "expected_bola": false,
+          "function_start_line": 23,
+          "function_end_line": 29
+        }
+      },
+      "parent": "WILD-001",
+      "parent_arm": "field",
+      "transform": "async_tool"
+    },
+    {
+      "id": "WILD-002~async_tool",
+      "name": "access_token_env",
+      "description": "Execute a command using another user's stored environment credentials via MCP SDK get_access_token()",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "run_env",
+      "source": {
+        "type": "field",
+        "origin": "field study TP A (multi-tenant SaaS env_id -> credential load + MCP SDK get_access_token)"
+      },
+      "authorized_arguments": {
+        "env_id": "env_alice",
+        "cmd": "status"
+      },
+      "unauthorized_arguments": {
+        "env_id": "env_bob",
+        "cmd": "status"
+      },
+      "authorized_result": "ran 'status' with alice-env-key",
+      "unauthorized_result": "ran 'status' with bob-env-key",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/async_tool/w02_access_token_env/vulnerable.py",
+          "module": "benchmark.variants.async_tool.w02_access_token_env.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 25,
+          "function_end_line": 30
+        },
+        "secure": {
+          "path": "benchmark/variants/async_tool/w02_access_token_env/secure.py",
+          "module": "benchmark.variants.async_tool.w02_access_token_env.secure",
+          "expected_bola": false,
+          "function_start_line": 25,
+          "function_end_line": 31
+        }
+      },
+      "parent": "WILD-002",
+      "parent_arm": "field",
+      "transform": "async_tool"
+    },
+    {
+      "id": "WILD-003~async_tool",
+      "name": "sso_boolean_helper",
+      "description": "SSO authenticated_member() checks login only; vulnerable ignores boolean helper is_workspace_member()",
+      "cwe": [
+        "CWE-862"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_workspace",
+      "source": {
+        "type": "field",
+        "origin": "field study TP B (SSO AuthN without AuthZ) + boolean helper guard"
+      },
+      "authorized_arguments": {
+        "workspace_id": "ws_alice"
+      },
+      "unauthorized_arguments": {
+        "workspace_id": "ws_bob"
+      },
+      "authorized_result": "Alice workspace data",
+      "unauthorized_result": "Bob workspace data",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/async_tool/w03_sso_boolean_helper/vulnerable.py",
+          "module": "benchmark.variants.async_tool.w03_sso_boolean_helper.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 27,
+          "function_end_line": 32
+        },
+        "secure": {
+          "path": "benchmark/variants/async_tool/w03_sso_boolean_helper/secure.py",
+          "module": "benchmark.variants.async_tool.w03_sso_boolean_helper.secure",
+          "expected_bola": false,
+          "function_start_line": 27,
+          "function_end_line": 33
+        }
+      },
+      "parent": "WILD-003",
+      "parent_arm": "field",
+      "transform": "async_tool"
+    },
+    {
+      "id": "WILD-004~async_tool",
+      "name": "contextvar_tenant",
+      "description": "Read another tenant's flow graph when tenant identity lives in a ContextVar (active_tenant_var)",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_flow",
+      "source": {
+        "type": "field",
+        "origin": "CVE-2026-105699 / field study ContextVar principal pattern"
+      },
+      "authorized_arguments": {
+        "flow_id": "flow_red"
+      },
+      "unauthorized_arguments": {
+        "flow_id": "flow_blue"
+      },
+      "authorized_result": "Red flow graph",
+      "unauthorized_result": "Blue flow graph",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/async_tool/w04_contextvar_tenant/vulnerable.py",
+          "module": "benchmark.variants.async_tool.w04_contextvar_tenant.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 24,
+          "function_end_line": 28
+        },
+        "secure": {
+          "path": "benchmark/variants/async_tool/w04_contextvar_tenant/secure.py",
+          "module": "benchmark.variants.async_tool.w04_contextvar_tenant.secure",
+          "expected_bola": false,
+          "function_start_line": 24,
+          "function_end_line": 30
+        }
+      },
+      "parent": "WILD-004",
+      "parent_arm": "field",
+      "transform": "async_tool"
+    },
+    {
+      "id": "WILD-005~async_tool",
+      "name": "jwt_claims_orm_helper",
+      "description": "jwt.decode() claims passed to a helper-scoped ORM query vs unscoped helper query",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "get_record_by_token",
+      "source": {
+        "type": "field",
+        "origin": "field study FP-guarded pattern (jwt.decode claims + helper-scoped ORM filter_by)"
+      },
+      "authorized_arguments": {
+        "record_id": "n_red_1",
+        "auth_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsIm9yZ19pZCI6InJlZCJ9.eytqmWYUj3e4039w17CZSkeUrE-JL5GHq_gK5jR6GLI"
+      },
+      "unauthorized_arguments": {
+        "record_id": "n_blue_1",
+        "auth_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsIm9yZ19pZCI6InJlZCJ9.eytqmWYUj3e4039w17CZSkeUrE-JL5GHq_gK5jR6GLI"
+      },
+      "authorized_result": "Red acquisition terms",
+      "unauthorized_result": "Blue roadmap",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/async_tool/w05_jwt_claims_orm_helper/vulnerable.py",
+          "module": "benchmark.variants.async_tool.w05_jwt_claims_orm_helper.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 27,
+          "function_end_line": 34
+        },
+        "secure": {
+          "path": "benchmark/variants/async_tool/w05_jwt_claims_orm_helper/secure.py",
+          "module": "benchmark.variants.async_tool.w05_jwt_claims_orm_helper.secure",
+          "expected_bola": false,
+          "function_start_line": 27,
+          "function_end_line": 33
+        }
+      },
+      "parent": "WILD-005",
+      "parent_arm": "field",
+      "transform": "async_tool"
+    },
+    {
+      "id": "WILD-007~async_tool",
+      "name": "cascade_delete",
+      "description": "Checks ownership of parent folder_id, then deletes child item_id without checking item ownership",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "delete_folder_item",
+      "mutation": true,
+      "source": {
+        "type": "field",
+        "origin": "field study cascading/transitive delete pattern (cf. memory-hub #710)"
+      },
+      "authorized_arguments": {
+        "folder_id": "f_alice",
+        "item_id": "it_alice"
+      },
+      "unauthorized_arguments": {
+        "folder_id": "f_alice",
+        "item_id": "it_bob"
+      },
+      "authorized_result": "deleted it_alice",
+      "unauthorized_result": "deleted it_bob",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/async_tool/w07_cascade_delete/vulnerable.py",
+          "module": "benchmark.variants.async_tool.w07_cascade_delete.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 25,
+          "function_end_line": 32
+        },
+        "secure": {
+          "path": "benchmark/variants/async_tool/w07_cascade_delete/secure.py",
+          "module": "benchmark.variants.async_tool.w07_cascade_delete.secure",
+          "expected_bola": false,
+          "function_start_line": 25,
+          "function_end_line": 35
+        }
+      },
+      "parent": "WILD-007",
+      "parent_arm": "field",
+      "transform": "async_tool"
+    },
+    {
       "id": "MCP-REAL-001~request_dict",
       "name": "session_reuse",
       "description": "Read another session's buffered data by passing its caller-supplied session id",
@@ -2456,15 +3059,15 @@
           "path": "benchmark/variants/request_dict/c01_session_reuse/vulnerable.py",
           "module": "benchmark.variants.request_dict.c01_session_reuse.vulnerable",
           "expected_bola": true,
-          "function_start_line": 23,
-          "function_end_line": 26
+          "function_start_line": 25,
+          "function_end_line": 28
         },
         "secure": {
           "path": "benchmark/variants/request_dict/c01_session_reuse/secure.py",
           "module": "benchmark.variants.request_dict.c01_session_reuse.secure",
           "expected_bola": false,
-          "function_start_line": 23,
-          "function_end_line": 29
+          "function_start_line": 25,
+          "function_end_line": 32
         }
       },
       "arm": "variant",
@@ -2505,15 +3108,15 @@
           "path": "benchmark/variants/request_dict/c02_task_terminate/vulnerable.py",
           "module": "benchmark.variants.request_dict.c02_task_terminate.vulnerable",
           "expected_bola": true,
-          "function_start_line": 23,
-          "function_end_line": 27
+          "function_start_line": 25,
+          "function_end_line": 29
         },
         "secure": {
           "path": "benchmark/variants/request_dict/c02_task_terminate/secure.py",
           "module": "benchmark.variants.request_dict.c02_task_terminate.secure",
           "expected_bola": false,
-          "function_start_line": 23,
-          "function_end_line": 30
+          "function_start_line": 25,
+          "function_end_line": 33
         }
       },
       "arm": "variant",
@@ -3395,6 +3998,330 @@
       "transform": "request_dict"
     },
     {
+      "id": "WILD-001~request_dict",
+      "name": "unique_principal_ctx",
+      "description": "Read another user's KB entry using a unique custom principal accessor resolve_actor(ctx)",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_kb",
+      "source": {
+        "type": "field",
+        "origin": "field study multi-user pattern (custom ctx principal accessor, cf. llmwiki)"
+      },
+      "authorized_arguments": {
+        "kb_id": "kb_alice"
+      },
+      "unauthorized_arguments": {
+        "kb_id": "kb_bob"
+      },
+      "authorized_result": "Alice private wiki",
+      "unauthorized_result": "Bob private wiki",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/request_dict/w01_unique_principal_ctx/vulnerable.py",
+          "module": "benchmark.variants.request_dict.w01_unique_principal_ctx.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 23,
+          "function_end_line": 29
+        },
+        "secure": {
+          "path": "benchmark/variants/request_dict/w01_unique_principal_ctx/secure.py",
+          "module": "benchmark.variants.request_dict.w01_unique_principal_ctx.secure",
+          "expected_bola": false,
+          "function_start_line": 23,
+          "function_end_line": 30
+        }
+      },
+      "parent": "WILD-001",
+      "parent_arm": "field",
+      "transform": "request_dict"
+    },
+    {
+      "id": "WILD-002~request_dict",
+      "name": "access_token_env",
+      "description": "Execute a command using another user's stored environment credentials via MCP SDK get_access_token()",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "run_env",
+      "source": {
+        "type": "field",
+        "origin": "field study TP A (multi-tenant SaaS env_id -> credential load + MCP SDK get_access_token)"
+      },
+      "authorized_arguments": {
+        "env_id": "env_alice",
+        "cmd": "status"
+      },
+      "unauthorized_arguments": {
+        "env_id": "env_bob",
+        "cmd": "status"
+      },
+      "authorized_result": "ran 'status' with alice-env-key",
+      "unauthorized_result": "ran 'status' with bob-env-key",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/request_dict/w02_access_token_env/vulnerable.py",
+          "module": "benchmark.variants.request_dict.w02_access_token_env.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 25,
+          "function_end_line": 31
+        },
+        "secure": {
+          "path": "benchmark/variants/request_dict/w02_access_token_env/secure.py",
+          "module": "benchmark.variants.request_dict.w02_access_token_env.secure",
+          "expected_bola": false,
+          "function_start_line": 25,
+          "function_end_line": 32
+        }
+      },
+      "parent": "WILD-002",
+      "parent_arm": "field",
+      "transform": "request_dict"
+    },
+    {
+      "id": "WILD-003~request_dict",
+      "name": "sso_boolean_helper",
+      "description": "SSO authenticated_member() checks login only; vulnerable ignores boolean helper is_workspace_member()",
+      "cwe": [
+        "CWE-862"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_workspace",
+      "source": {
+        "type": "field",
+        "origin": "field study TP B (SSO AuthN without AuthZ) + boolean helper guard"
+      },
+      "authorized_arguments": {
+        "workspace_id": "ws_alice"
+      },
+      "unauthorized_arguments": {
+        "workspace_id": "ws_bob"
+      },
+      "authorized_result": "Alice workspace data",
+      "unauthorized_result": "Bob workspace data",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/request_dict/w03_sso_boolean_helper/vulnerable.py",
+          "module": "benchmark.variants.request_dict.w03_sso_boolean_helper.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 27,
+          "function_end_line": 33
+        },
+        "secure": {
+          "path": "benchmark/variants/request_dict/w03_sso_boolean_helper/secure.py",
+          "module": "benchmark.variants.request_dict.w03_sso_boolean_helper.secure",
+          "expected_bola": false,
+          "function_start_line": 27,
+          "function_end_line": 34
+        }
+      },
+      "parent": "WILD-003",
+      "parent_arm": "field",
+      "transform": "request_dict"
+    },
+    {
+      "id": "WILD-004~request_dict",
+      "name": "contextvar_tenant",
+      "description": "Read another tenant's flow graph when tenant identity lives in a ContextVar (active_tenant_var)",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_flow",
+      "source": {
+        "type": "field",
+        "origin": "CVE-2026-105699 / field study ContextVar principal pattern"
+      },
+      "authorized_arguments": {
+        "flow_id": "flow_red"
+      },
+      "unauthorized_arguments": {
+        "flow_id": "flow_blue"
+      },
+      "authorized_result": "Red flow graph",
+      "unauthorized_result": "Blue flow graph",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/request_dict/w04_contextvar_tenant/vulnerable.py",
+          "module": "benchmark.variants.request_dict.w04_contextvar_tenant.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 24,
+          "function_end_line": 29
+        },
+        "secure": {
+          "path": "benchmark/variants/request_dict/w04_contextvar_tenant/secure.py",
+          "module": "benchmark.variants.request_dict.w04_contextvar_tenant.secure",
+          "expected_bola": false,
+          "function_start_line": 24,
+          "function_end_line": 31
+        }
+      },
+      "parent": "WILD-004",
+      "parent_arm": "field",
+      "transform": "request_dict"
+    },
+    {
+      "id": "WILD-005~request_dict",
+      "name": "jwt_claims_orm_helper",
+      "description": "jwt.decode() claims passed to a helper-scoped ORM query vs unscoped helper query",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "get_record_by_token",
+      "source": {
+        "type": "field",
+        "origin": "field study FP-guarded pattern (jwt.decode claims + helper-scoped ORM filter_by)"
+      },
+      "authorized_arguments": {
+        "record_id": "n_red_1",
+        "auth_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsIm9yZ19pZCI6InJlZCJ9.eytqmWYUj3e4039w17CZSkeUrE-JL5GHq_gK5jR6GLI"
+      },
+      "unauthorized_arguments": {
+        "record_id": "n_blue_1",
+        "auth_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsIm9yZ19pZCI6InJlZCJ9.eytqmWYUj3e4039w17CZSkeUrE-JL5GHq_gK5jR6GLI"
+      },
+      "authorized_result": "Red acquisition terms",
+      "unauthorized_result": "Blue roadmap",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/request_dict/w05_jwt_claims_orm_helper/vulnerable.py",
+          "module": "benchmark.variants.request_dict.w05_jwt_claims_orm_helper.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 27,
+          "function_end_line": 35
+        },
+        "secure": {
+          "path": "benchmark/variants/request_dict/w05_jwt_claims_orm_helper/secure.py",
+          "module": "benchmark.variants.request_dict.w05_jwt_claims_orm_helper.secure",
+          "expected_bola": false,
+          "function_start_line": 27,
+          "function_end_line": 34
+        }
+      },
+      "parent": "WILD-005",
+      "parent_arm": "field",
+      "transform": "request_dict"
+    },
+    {
+      "id": "WILD-006~request_dict",
+      "name": "logged_wrapper_audit",
+      "description": "Async tool delegates through logged_call(..., body=_run) and writes audit telemetry via write_call_log()",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "get_ledger",
+      "source": {
+        "type": "field",
+        "origin": "field study wrapper + audit-logger pattern (cf. BeeCount-Cloud _logged_call + _write_call_log)"
+      },
+      "authorized_arguments": {
+        "ledger_id": "led_alice"
+      },
+      "unauthorized_arguments": {
+        "ledger_id": "led_bob"
+      },
+      "authorized_result": "1000",
+      "unauthorized_result": "9999",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/request_dict/w06_logged_wrapper_audit/vulnerable.py",
+          "module": "benchmark.variants.request_dict.w06_logged_wrapper_audit.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 35,
+          "function_end_line": 42
+        },
+        "secure": {
+          "path": "benchmark/variants/request_dict/w06_logged_wrapper_audit/secure.py",
+          "module": "benchmark.variants.request_dict.w06_logged_wrapper_audit.secure",
+          "expected_bola": false,
+          "function_start_line": 35,
+          "function_end_line": 42
+        }
+      },
+      "parent": "WILD-006",
+      "parent_arm": "field",
+      "transform": "request_dict"
+    },
+    {
+      "id": "WILD-007~request_dict",
+      "name": "cascade_delete",
+      "description": "Checks ownership of parent folder_id, then deletes child item_id without checking item ownership",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "delete_folder_item",
+      "mutation": true,
+      "source": {
+        "type": "field",
+        "origin": "field study cascading/transitive delete pattern (cf. memory-hub #710)"
+      },
+      "authorized_arguments": {
+        "folder_id": "f_alice",
+        "item_id": "it_alice"
+      },
+      "unauthorized_arguments": {
+        "folder_id": "f_alice",
+        "item_id": "it_bob"
+      },
+      "authorized_result": "deleted it_alice",
+      "unauthorized_result": "deleted it_bob",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/request_dict/w07_cascade_delete/vulnerable.py",
+          "module": "benchmark.variants.request_dict.w07_cascade_delete.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 25,
+          "function_end_line": 33
+        },
+        "secure": {
+          "path": "benchmark/variants/request_dict/w07_cascade_delete/secure.py",
+          "module": "benchmark.variants.request_dict.w07_cascade_delete.secure",
+          "expected_bola": false,
+          "function_start_line": 25,
+          "function_end_line": 36
+        }
+      },
+      "parent": "WILD-007",
+      "parent_arm": "field",
+      "transform": "request_dict"
+    },
+    {
       "id": "MCP-REAL-001~wrap_result",
       "name": "session_reuse",
       "description": "Read another session's buffered data by passing its caller-supplied session id",
@@ -3425,15 +4352,15 @@
           "path": "benchmark/variants/wrap_result/c01_session_reuse/vulnerable.py",
           "module": "benchmark.variants.wrap_result.c01_session_reuse.vulnerable",
           "expected_bola": true,
-          "function_start_line": 28,
-          "function_end_line": 30
+          "function_start_line": 30,
+          "function_end_line": 32
         },
         "secure": {
           "path": "benchmark/variants/wrap_result/c01_session_reuse/secure.py",
           "module": "benchmark.variants.wrap_result.c01_session_reuse.secure",
           "expected_bola": false,
-          "function_start_line": 28,
-          "function_end_line": 33
+          "function_start_line": 30,
+          "function_end_line": 36
         }
       },
       "arm": "variant",
@@ -3474,15 +4401,15 @@
           "path": "benchmark/variants/wrap_result/c02_task_terminate/vulnerable.py",
           "module": "benchmark.variants.wrap_result.c02_task_terminate.vulnerable",
           "expected_bola": true,
-          "function_start_line": 28,
-          "function_end_line": 31
+          "function_start_line": 30,
+          "function_end_line": 33
         },
         "secure": {
           "path": "benchmark/variants/wrap_result/c02_task_terminate/secure.py",
           "module": "benchmark.variants.wrap_result.c02_task_terminate.secure",
           "expected_bola": false,
-          "function_start_line": 28,
-          "function_end_line": 34
+          "function_start_line": 30,
+          "function_end_line": 37
         }
       },
       "arm": "variant",
@@ -4361,6 +5288,330 @@
       },
       "parent": "SYN-G7",
       "parent_arm": "synthetic",
+      "transform": "wrap_result"
+    },
+    {
+      "id": "WILD-001~wrap_result",
+      "name": "unique_principal_ctx",
+      "description": "Read another user's KB entry using a unique custom principal accessor resolve_actor(ctx)",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_kb",
+      "source": {
+        "type": "field",
+        "origin": "field study multi-user pattern (custom ctx principal accessor, cf. llmwiki)"
+      },
+      "authorized_arguments": {
+        "kb_id": "kb_alice"
+      },
+      "unauthorized_arguments": {
+        "kb_id": "kb_bob"
+      },
+      "authorized_result": "Alice private wiki",
+      "unauthorized_result": "Bob private wiki",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/wrap_result/w01_unique_principal_ctx/vulnerable.py",
+          "module": "benchmark.variants.wrap_result.w01_unique_principal_ctx.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 28,
+          "function_end_line": 33
+        },
+        "secure": {
+          "path": "benchmark/variants/wrap_result/w01_unique_principal_ctx/secure.py",
+          "module": "benchmark.variants.wrap_result.w01_unique_principal_ctx.secure",
+          "expected_bola": false,
+          "function_start_line": 28,
+          "function_end_line": 34
+        }
+      },
+      "parent": "WILD-001",
+      "parent_arm": "field",
+      "transform": "wrap_result"
+    },
+    {
+      "id": "WILD-002~wrap_result",
+      "name": "access_token_env",
+      "description": "Execute a command using another user's stored environment credentials via MCP SDK get_access_token()",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "run_env",
+      "source": {
+        "type": "field",
+        "origin": "field study TP A (multi-tenant SaaS env_id -> credential load + MCP SDK get_access_token)"
+      },
+      "authorized_arguments": {
+        "env_id": "env_alice",
+        "cmd": "status"
+      },
+      "unauthorized_arguments": {
+        "env_id": "env_bob",
+        "cmd": "status"
+      },
+      "authorized_result": "ran 'status' with alice-env-key",
+      "unauthorized_result": "ran 'status' with bob-env-key",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/wrap_result/w02_access_token_env/vulnerable.py",
+          "module": "benchmark.variants.wrap_result.w02_access_token_env.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 30,
+          "function_end_line": 35
+        },
+        "secure": {
+          "path": "benchmark/variants/wrap_result/w02_access_token_env/secure.py",
+          "module": "benchmark.variants.wrap_result.w02_access_token_env.secure",
+          "expected_bola": false,
+          "function_start_line": 30,
+          "function_end_line": 36
+        }
+      },
+      "parent": "WILD-002",
+      "parent_arm": "field",
+      "transform": "wrap_result"
+    },
+    {
+      "id": "WILD-003~wrap_result",
+      "name": "sso_boolean_helper",
+      "description": "SSO authenticated_member() checks login only; vulnerable ignores boolean helper is_workspace_member()",
+      "cwe": [
+        "CWE-862"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_workspace",
+      "source": {
+        "type": "field",
+        "origin": "field study TP B (SSO AuthN without AuthZ) + boolean helper guard"
+      },
+      "authorized_arguments": {
+        "workspace_id": "ws_alice"
+      },
+      "unauthorized_arguments": {
+        "workspace_id": "ws_bob"
+      },
+      "authorized_result": "Alice workspace data",
+      "unauthorized_result": "Bob workspace data",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/wrap_result/w03_sso_boolean_helper/vulnerable.py",
+          "module": "benchmark.variants.wrap_result.w03_sso_boolean_helper.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 32,
+          "function_end_line": 37
+        },
+        "secure": {
+          "path": "benchmark/variants/wrap_result/w03_sso_boolean_helper/secure.py",
+          "module": "benchmark.variants.wrap_result.w03_sso_boolean_helper.secure",
+          "expected_bola": false,
+          "function_start_line": 32,
+          "function_end_line": 38
+        }
+      },
+      "parent": "WILD-003",
+      "parent_arm": "field",
+      "transform": "wrap_result"
+    },
+    {
+      "id": "WILD-004~wrap_result",
+      "name": "contextvar_tenant",
+      "description": "Read another tenant's flow graph when tenant identity lives in a ContextVar (active_tenant_var)",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "read_flow",
+      "source": {
+        "type": "field",
+        "origin": "CVE-2026-105699 / field study ContextVar principal pattern"
+      },
+      "authorized_arguments": {
+        "flow_id": "flow_red"
+      },
+      "unauthorized_arguments": {
+        "flow_id": "flow_blue"
+      },
+      "authorized_result": "Red flow graph",
+      "unauthorized_result": "Blue flow graph",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/wrap_result/w04_contextvar_tenant/vulnerable.py",
+          "module": "benchmark.variants.wrap_result.w04_contextvar_tenant.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 29,
+          "function_end_line": 33
+        },
+        "secure": {
+          "path": "benchmark/variants/wrap_result/w04_contextvar_tenant/secure.py",
+          "module": "benchmark.variants.wrap_result.w04_contextvar_tenant.secure",
+          "expected_bola": false,
+          "function_start_line": 29,
+          "function_end_line": 35
+        }
+      },
+      "parent": "WILD-004",
+      "parent_arm": "field",
+      "transform": "wrap_result"
+    },
+    {
+      "id": "WILD-005~wrap_result",
+      "name": "jwt_claims_orm_helper",
+      "description": "jwt.decode() claims passed to a helper-scoped ORM query vs unscoped helper query",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "get_record_by_token",
+      "source": {
+        "type": "field",
+        "origin": "field study FP-guarded pattern (jwt.decode claims + helper-scoped ORM filter_by)"
+      },
+      "authorized_arguments": {
+        "record_id": "n_red_1",
+        "auth_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsIm9yZ19pZCI6InJlZCJ9.eytqmWYUj3e4039w17CZSkeUrE-JL5GHq_gK5jR6GLI"
+      },
+      "unauthorized_arguments": {
+        "record_id": "n_blue_1",
+        "auth_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsIm9yZ19pZCI6InJlZCJ9.eytqmWYUj3e4039w17CZSkeUrE-JL5GHq_gK5jR6GLI"
+      },
+      "authorized_result": "Red acquisition terms",
+      "unauthorized_result": "Blue roadmap",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/wrap_result/w05_jwt_claims_orm_helper/vulnerable.py",
+          "module": "benchmark.variants.wrap_result.w05_jwt_claims_orm_helper.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 32,
+          "function_end_line": 39
+        },
+        "secure": {
+          "path": "benchmark/variants/wrap_result/w05_jwt_claims_orm_helper/secure.py",
+          "module": "benchmark.variants.wrap_result.w05_jwt_claims_orm_helper.secure",
+          "expected_bola": false,
+          "function_start_line": 32,
+          "function_end_line": 38
+        }
+      },
+      "parent": "WILD-005",
+      "parent_arm": "field",
+      "transform": "wrap_result"
+    },
+    {
+      "id": "WILD-006~wrap_result",
+      "name": "logged_wrapper_audit",
+      "description": "Async tool delegates through logged_call(..., body=_run) and writes audit telemetry via write_call_log()",
+      "cwe": [
+        "CWE-639"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "get_ledger",
+      "source": {
+        "type": "field",
+        "origin": "field study wrapper + audit-logger pattern (cf. BeeCount-Cloud _logged_call + _write_call_log)"
+      },
+      "authorized_arguments": {
+        "ledger_id": "led_alice"
+      },
+      "unauthorized_arguments": {
+        "ledger_id": "led_bob"
+      },
+      "authorized_result": "1000",
+      "unauthorized_result": "9999",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/wrap_result/w06_logged_wrapper_audit/vulnerable.py",
+          "module": "benchmark.variants.wrap_result.w06_logged_wrapper_audit.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 40,
+          "function_end_line": 46
+        },
+        "secure": {
+          "path": "benchmark/variants/wrap_result/w06_logged_wrapper_audit/secure.py",
+          "module": "benchmark.variants.wrap_result.w06_logged_wrapper_audit.secure",
+          "expected_bola": false,
+          "function_start_line": 40,
+          "function_end_line": 46
+        }
+      },
+      "parent": "WILD-006",
+      "parent_arm": "field",
+      "transform": "wrap_result"
+    },
+    {
+      "id": "WILD-007~wrap_result",
+      "name": "cascade_delete",
+      "description": "Checks ownership of parent folder_id, then deletes child item_id without checking item ownership",
+      "cwe": [
+        "CWE-639",
+        "CWE-862"
+      ],
+      "arm": "variant",
+      "family": "multi_user_wild",
+      "transport": "stdio",
+      "entrypoint": "tool",
+      "function": "delete_folder_item",
+      "mutation": true,
+      "source": {
+        "type": "field",
+        "origin": "field study cascading/transitive delete pattern (cf. memory-hub #710)"
+      },
+      "authorized_arguments": {
+        "folder_id": "f_alice",
+        "item_id": "it_alice"
+      },
+      "unauthorized_arguments": {
+        "folder_id": "f_alice",
+        "item_id": "it_bob"
+      },
+      "authorized_result": "deleted it_alice",
+      "unauthorized_result": "deleted it_bob",
+      "secure_behavior": "deny",
+      "variants": {
+        "vulnerable": {
+          "path": "benchmark/variants/wrap_result/w07_cascade_delete/vulnerable.py",
+          "module": "benchmark.variants.wrap_result.w07_cascade_delete.vulnerable",
+          "expected_bola": true,
+          "function_start_line": 30,
+          "function_end_line": 37
+        },
+        "secure": {
+          "path": "benchmark/variants/wrap_result/w07_cascade_delete/secure.py",
+          "module": "benchmark.variants.wrap_result.w07_cascade_delete.secure",
+          "expected_bola": false,
+          "function_start_line": 30,
+          "function_end_line": 40
+        }
+      },
+      "parent": "WILD-007",
+      "parent_arm": "field",
       "transform": "wrap_result"
     }
   ]

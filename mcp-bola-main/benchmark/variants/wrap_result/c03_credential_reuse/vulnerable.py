@@ -1,7 +1,7 @@
 'Invoke a tool with credentials bound to a caller-supplied session id. See manifest.json (CVE-2026-16496).'
 from copy import deepcopy
 from mcp.server.fastmcp import FastMCP
-from benchmark.support import current_principal
+from benchmark.support import get_current_user
 mcp = FastMCP('credential_reuse')
 CREDENTIALS: dict = {}
 SESSION_FOR: dict = {}

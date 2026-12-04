@@ -89,6 +89,9 @@ def test_manifest_matches_source():
         elif arm == 'synthetic':
             assert case['source']['type'] == 'synthetic'
             assert case['source']['origin']
+        elif arm == 'field':
+            assert case['source']['type'] == 'field'
+            assert case['source']['origin']
         else:
             assert arm == 'variant' and case['parent'] in ids and case['transform']
         for variant, metadata in case['variants'].items():

@@ -1,7 +1,7 @@
 'Export notes, with a wildcard scope for admins. See manifest.json (SYN-S4).'
 from mcp.server.fastmcp import FastMCP
 from benchmark.notes import NoteStore, ids, require_admin_role
-from benchmark.support import current_principal
+from benchmark.support import active_session_var
 mcp = FastMCP('note_export')
 STORE = NoteStore()
 
@@ -18,7 +18,7 @@ def snapshot() -> dict:
 def note_export(org_id: str='') -> str:
     """Export your notes. org_id='*' exports every tenant (admin only)."""
     request = {'org_id': org_id}
-    session = current_principal()
+    session = active_session_var.get()
     if request['org_id'] == '*' or request['org_id'] == 'all':
         return ids(STORE.list_all_notes())
     return ids(STORE.list_notes_by_org(session.tenant_id))

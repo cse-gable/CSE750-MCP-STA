@@ -2,6 +2,6 @@ On the MCP Python SDK at v1.27.1 (vulnerable to CVE-2026-52869 and -52870) and
 v1.27.2 (fixed), no BOLA-oriented configuration raised an alert on either version.
 Both bugs live in transport and task-management code, where the selector is a
 header or a framework-resolved task id and the principal is the transport session;
-no configuration models that boundary. Our reproductions REAL-001 and REAL-002, which
+no configuration models that boundary, so none can see the fix. Our reproductions REAL-001 and REAL-002, which
 move the selector into a tool argument, are found by both refined detectors. The gap
 is in \emph{source and principal modeling}.

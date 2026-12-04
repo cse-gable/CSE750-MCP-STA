@@ -1,0 +1,7 @@
+name: nl-mcp-sta/mcp-bola-queries-v2
+version: 0.2.0
+library: false
+dependencies:
+  codeql/python-all: 7.2.7
+dataExtensions:
+  - extensions/*.model.yml

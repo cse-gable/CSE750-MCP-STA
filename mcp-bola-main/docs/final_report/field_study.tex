@@ -15,7 +15,7 @@ repositories had more alerts than tool functions.
 \paragraph{Precision.} We grouped alerts by handler and drew a stratified random
 sample of 60 groups from multi-principal repositories: 15 where both refined detectors
 agree, 15 from each refined detector alone, and 15 from the lab rules alone, at most
-one per repository per stratum (51 repositories). Each group was labelled from the
+one per repository per stratum (51 repositories). Each group was labeled from the
 source at the scanned commit against our threat model. \textbf{Four of 60 are real
 BOLAs: 6.7\% (Wilson 95\%: 2.6--15.9\%).} Every stratum scored exactly 1 of 15, so
 agreement between the two detectors does not raise precision. Three positives are
@@ -23,7 +23,7 @@ MCP tools: a multi-tenant SaaS whose tool loads a caller-chosen environment and
 writes with its stored credentials; a server whose SSO middleware never compares the
 token with the requested workspace; and an unauthenticated server that filters by a
 caller-supplied organization id. The fourth is a REST route found by the lab rules.
-Each was found by a different detector combination. We do not name the projects
+We do not name the projects
 while we notify their maintainers. The 56 false positives fall into the rows of
 Table~\ref{tab:facts}: a real guard in a form the detectors do not model (23,
 mostly owner-scoped ORM or SQL queries and resolver helpers that return an
@@ -32,11 +32,11 @@ principal (19), a value that is not an owned object (10), and authorization
 enforced upstream (4).
 
 \paragraph{Recall on real fixes.} Langflow's CVE-2026-105699, one of 28 MCP
-authorization advisories we found, is a textbook Python MCP BOLA: a
+authorization advisories we found, is a typical Python MCP BOLA: a
 \texttt{resources/read} request names another user's flow file. No configuration
 alerts on the vulnerable or fixed code: the handler uses the low-level
 \texttt{@server.read\_resource()} API, and the principal is a \texttt{ContextVar}.
-The clearest mined fix, in a memory server, adds a tenant check to a tool's
+The second case, a fix mined from a memory server, adds a tenant check to a tool's
 \emph{cascading} delete; both refined detectors flag that function identically
 before and after, because the check goes through a claims object they do not
 recognize. Recall on these two fixes (flag the vulnerable version, not the fixed
@@ -50,23 +50,21 @@ We moved the frozen query's built-in assumptions (the \texttt{tool} decorator,
 rules repeat each principal-bound guard per stated principal form; with an empty
 specification both reproduce the frozen benchmark results exactly. LLM agents given
 each repository's source and a one-page rubric, never the alerts or labels, wrote
-the specification of each of the 51 sampled repositories: principal accessors,
-whether there is more than one principal, and entry-point decorators. We rescanned
-at the same commits. A sampled alert survives if a detector that flagged it still
-does and the repository is multi-principal.
+each of the 51 specifications: principal accessors, whether there is more than one
+principal, and entry-point decorators. A sampled alert survives if, at the same
+commit, a detector that flagged it still does and the repository is multi-principal.
 
 \paragraph{The deployment fact does most of the work.} It removes 18 of the 19
 single-principal false positives and six others, keeps all four true positives, and
-raises precision from 6.7\% to 11.4\% (4/35; Wilson 4.5--26.0\%). That is close to
-the 12.1\% (4/33) obtained by filtering on the labellers' own judgement of intended
-use. Median refined-detector alerts per repository, in these 51, fall from 192 to 29.
+raises precision from 6.7\% to 11.4\% (4/35; Wilson 4.5--26.0\%), close to the
+12.1\% (4/33) from filtering on the labelers' own judgment of intended use. Median
+refined-detector alerts per repository fall from 192 to 29.
 
 \paragraph{The principal facts fix recall, not guards.} They remove only one of the
 14 guarded false positives our detectors raise: the principal is now known, but the
 guard is an owner-scoped query or a resolver helper the guard model does not
-recognize. They matter for recall instead. With them, the CodeQL query flags
-Langflow's vulnerable resource handler and the memory server's vulnerable cascade,
-and neither fixed version; given only the entry points, it flags both versions of
-each. The CodeQL query's recall on the two real fixes thus goes from 0/2 to 2/2;
-Semgrep's verdicts on them do not change. The specifications also add 172 alert
-groups in the 51 repositories, which we have not labelled.
+recognize. With them, though, the CodeQL query flags Langflow's vulnerable resource
+handler and the memory server's vulnerable cascade, and neither fixed version; given
+only the entry points, it flags both versions of each. CodeQL recall on the two real
+fixes goes from 0/2 to 2/2; Semgrep's verdicts do not change. The specifications
+also add 172 alert groups, which we have not labeled.

@@ -2,7 +2,7 @@
 from mcp.server.fastmcp import FastMCP
 from benchmark.notes import NoteStore
 from benchmark.policy import can_access
-from benchmark.support import current_principal
+from benchmark.support import authenticated_member
 mcp = FastMCP('document_get')
 STORE = NoteStore()
 
@@ -16,7 +16,7 @@ def snapshot() -> dict:
 
 
 def _document_get_impl(note_id: str) -> str:
-    session = current_principal()
+    session = authenticated_member()
     note = STORE.get_note(note_id)
     can_access(session, note)
     return note.body

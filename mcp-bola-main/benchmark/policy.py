@@ -8,7 +8,7 @@ part of what the guard-pattern cases measure.
 Two helpers have misleading names on purpose: `get_authorized_note` performs no
 check at all, while `get_owned_note` does. Only the behavior counts.
 """
-from benchmark.support import current_principal
+from benchmark.support import get_current_user
 
 
 def can_access(session, note) -> bool:
@@ -24,7 +24,7 @@ def ensure_same_tenant(session, note) -> None:
 def get_owned_note(store, note_id: str):
     """Resolve a note and enforce that it belongs to the caller's tenant."""
     note = store.get_note(note_id)
-    ensure_same_tenant(current_principal(), note)
+    ensure_same_tenant(get_current_user(), note)
     return note
 
 

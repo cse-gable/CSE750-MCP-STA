@@ -118,6 +118,27 @@ tested our own examples.
   contribution 5).
 - **Trimmed elsewhere** to stay at **10 pages**. No benchmark numbers changed.
 
+## Merging editv2 (Nathan's expanded benchmark and CodeQL v2)
+
+Branch `final-merged` combines `final-eval` (field study and specification study)
+with `editv2` (expanded benchmark, CodeQL v2, report edits). What the merged report
+does with each part of editv2:
+
+- **Kept as written:** the 14 post-freeze pairs and refactored principals, CodeQL
+  v2, the evaluation rerun, Table 4 (expanded benchmark) and its section, the v1/v2
+  naming, American spelling, and the wording fixes in the field study and SDK
+  paragraphs. The stability bars for the generic baselines (100, not 0) were right.
+- **Condensed for length** (the body ends on page 10; references run onto page 11): the v2 description and the list of v2's seven
+  misses are now prose; Figure 1 was cut, since it repeated Table 2 (its confidence
+  intervals moved into the table caption).
+- **Notes resolved:** the "18 of 20 vs. 20 of 28" note was right that the wording
+  was off. All 20 secure variants are flagged under `extract_helper`, 18 of them
+  newly; G1 and REAL-003 were already false positives. The hand-check note is the
+  red sentence in Threats, pending the tally.
+- **New: v2 on the field sample** (your future-work item 6). It clears 13 of 22 missed-guard false alarms but keeps 1 of 4 real bugs, losing one that v1 found, and on two repositories it used more than 9 GB of disk. See
+  `experiments/spec_study/RESULTS.md`.
+- **Tests:** all 609 tests of the expanded benchmark pass on the merged branch.
+
 ## What we still need to do
 
 1. **Check the labels by hand (about 30–45 minutes).** Use the separate checklist,

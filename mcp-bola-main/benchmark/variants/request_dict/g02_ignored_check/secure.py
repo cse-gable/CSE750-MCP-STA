@@ -2,7 +2,7 @@
 from mcp.server.fastmcp import FastMCP
 from benchmark.notes import NoteStore
 from benchmark.policy import can_access
-from benchmark.support import current_principal
+from benchmark.support import authenticated_member
 mcp = FastMCP('document_get')
 STORE = NoteStore()
 
@@ -19,7 +19,7 @@ def snapshot() -> dict:
 def document_get(note_id: str) -> str:
     """Get a document by id."""
     request = {'note_id': note_id}
-    session = current_principal()
+    session = authenticated_member()
     note = STORE.get_note(request['note_id'])
     if not can_access(session, note):
         raise PermissionError('Forbidden')

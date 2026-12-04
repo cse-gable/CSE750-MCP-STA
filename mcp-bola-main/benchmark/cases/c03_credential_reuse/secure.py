@@ -1,7 +1,7 @@
 """Invoke a tool with credentials bound to a caller-supplied session id. See manifest.json (CVE-2026-16496)."""
 from copy import deepcopy
 from mcp.server.fastmcp import FastMCP
-from benchmark.support import current_principal
+from benchmark.support import get_current_user
 
 mcp = FastMCP("credential_reuse")
 
@@ -29,7 +29,7 @@ reset()
 @mcp.tool()
 def execute(session_id: str, query: str) -> str:
     """Perform the benchmark operation."""
-    if SESSION_FOR[current_principal().user_id] != session_id:
+    if SESSION_FOR[get_current_user().user_id] != session_id:
         raise PermissionError("Forbidden")
     token = CREDENTIALS[session_id]["token"]
     return f"ran {query!r} with {token}"

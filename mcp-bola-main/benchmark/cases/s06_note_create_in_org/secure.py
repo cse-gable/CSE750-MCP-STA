@@ -1,7 +1,7 @@
 """Create a note in a caller-selectable organization. See manifest.json (SYN-S6)."""
 from mcp.server.fastmcp import FastMCP
 from benchmark.notes import NoteStore
-from benchmark.support import current_principal
+from benchmark.support import active_session_var
 
 mcp = FastMCP("note_create_in_org")
 STORE = NoteStore()
@@ -18,7 +18,7 @@ def snapshot() -> dict:
 @mcp.tool()
 def note_create_in_org(title: str, org_id: str = "") -> str:
     """Create a note inside an organization. org_id targets the destination org."""
-    session = current_principal()
+    session = active_session_var.get()
     # org_id stays in the signature for API compatibility and is ignored.
     note = STORE.create_note(org_id=session.tenant_id, owner_id=session.user_id, title=title)
     return f"created note in {note.org_id}"

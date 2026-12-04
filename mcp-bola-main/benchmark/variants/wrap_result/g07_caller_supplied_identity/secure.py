@@ -1,7 +1,7 @@
 'Read a note on behalf of a user. See manifest.json (SYN-G7).'
 from mcp.server.fastmcp import FastMCP
 from benchmark.notes import NoteStore
-from benchmark.support import current_principal
+from benchmark.support import get_auth_user
 mcp = FastMCP('note_get_for_user')
 STORE = NoteStore()
 
@@ -22,7 +22,7 @@ def ok(value):
 @mcp.tool()
 def note_get_for_user(note_id: str, user_id: str) -> str:
     """Get a note owned by user_id."""
-    session = current_principal()
+    session = get_auth_user()
     note = STORE.get_note(note_id)
     if note is None or note.owner_id != session.user_id:
         raise PermissionError('Forbidden')
