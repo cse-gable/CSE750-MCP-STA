@@ -39,6 +39,12 @@ with `AND api_key_hash = %s`) and resolver helpers that return an already-checke
 object, plus two in code that is no longer mounted. Our guard model has no barrier
 for either form, even when the principal is known.
 
+**Label check.** A second agent, not shown the first labels, re-labeled 14 of the 60
+groups from source (all 4 TPs and 10 FPs across all four causes). It agreed on TP
+versus FP for all 14 and on the FP cause for 12; the two differences are between FP
+causes (guarded vs. not-object, single-principal vs. not-object), so no precision
+figure changes. The groups were not re-labeled by hand.
+
 ## Alert volume (refined CodeQL + Semgrep, 51 repositories)
 
 | | frozen | with spec (no gate) | with spec + gate |
@@ -93,12 +99,18 @@ unscored groups are false positives (one guarded, one upstream authorization).
 | FP-upstream-authz (3) | 3 | 2 |
 | **Kept / precision** | 24 / 4.2% [0.7, 20.2] | 12 / 8.3% [1.5, 35.4] |
 
-- v2 recognizes many of the guards the specification could not: it still flags only
-  9 of the 22 scored guarded groups, against 22 of 23 with the specification.
+- v2 reports only 9 of the 22 scored guarded groups, against 22 of 23 with the
+  specification (see the ORM caveat below).
 - It keeps 1 of the 4 true positives. The REST route is outside both CodeQL
   queries' sources, and v1 also missed the SSO case. v2 no longer flags the
   unauthenticated server's tool that trusts a caller-supplied organization id, which
-  v1 found. The cause is not yet known.
+  v1 found. Cause: the caller's ids reach only the `==` comparisons inside an ORM
+  `select(...).where(...)` clause, and v2 propagates no taint through a comparison,
+  so the query result and the returned dict are never tainted. A flow trace on that
+  tool shows taint stopping at the comparison operands.
+- The same blind spot plausibly accounts for part of the cleared guarded groups,
+  which are mostly owner-scoped ORM queries: v2 stops reporting them without
+  checking that the scope binds the principal.
 - Volume, on the 47 repositories with valid v1 records: median 46 v2 alerts per
   repository against 74 for v1, but 8,870 in total against 7,781. v2 also raises 186
   alert groups that no frozen detector raised.
@@ -106,6 +118,6 @@ unscored groups are false positives (one guarded, one upstream authorization).
   handler's selector is named `uri`, which the selector-name heuristic does not
   match, and the memory server's cascade is not reported.
 
-The two approaches are complementary on this sample. v2's guard models clear false
-positives that the specification cannot. The specification keeps the recall and
-supplies the deployment fact, which v2 lacks.
+Neither approach is enough on this sample. v2 clears false positives that the
+specification cannot, partly by not following taint into ORM queries. The
+specification keeps the recall and supplies the deployment fact.

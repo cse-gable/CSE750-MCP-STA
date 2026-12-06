@@ -8,9 +8,7 @@ budget, by search relevance and stars, we cloned 637 and classified each by rege
 signals of identity, storage and tenancy. We ran the frozen detectors on 366 (47.3M
 lines): the 314 that have a selector-taking tool and are not delegating wrappers,
 plus a 1-in-4 sample of those that are. No repository code was executed. The
-refined CodeQL query raised 29,935 alerts, the refined Semgrep rules 34,020 and the
-lab rules 4,898; the median repository received 87, and multi-principal
-repositories had more alerts than tool functions.
+three detectors raised 68,853 alerts; the median repository received 87.
 
 \paragraph{Precision.} We grouped alerts by handler and drew a stratified random
 sample of 60 groups from multi-principal repositories: 15 where both refined detectors

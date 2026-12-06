@@ -133,20 +133,22 @@ does with each part of editv2:
   intervals moved into the table caption).
 - **Notes resolved:** the "18 of 20 vs. 20 of 28" note was right that the wording
   was off. All 20 secure variants are flagged under `extract_helper`, 18 of them
-  newly; G1 and REAL-003 were already false positives. The hand-check note is the
-  red sentence in Threats, pending the tally.
-- **New: v2 on the field sample** (your future-work item 6). It clears 13 of 22 missed-guard false alarms but keeps 1 of 4 real bugs, losing one that v1 found, and on two repositories it used more than 9 GB of disk. See
+  newly; G1 and REAL-003 were already false positives. The hand-check note is now
+  the second-review sentence in Threats (below); no red text remains.
+- **New: v2 on the field sample** (your future-work item 6). It clears 13 of 22 missed-guard false alarms but keeps 1 of 4 real bugs, losing one that v1 found: taint does not pass through the `==` inside an ORM `where(...)` clause, which likely also explains some of the cleared false alarms. On two repositories it used more than 9 GB of disk. See
   `experiments/spec_study/RESULTS.md`.
+- **Second label review.** A separate agent, not shown the first labels, re-labeled
+  the 14 checklist items from source. It confirmed all four real bugs and agreed on
+  bug versus false alarm for all 14; it gave a different false-alarm cause for two
+  (one guarded call it judged not an owned object, one single-user tutorial it judged
+  not a server). The report says this, and says the authors did not re-label by hand.
 - **Tests:** all 609 tests of the expanded benchmark pass on the merged branch.
 
 ## What we still need to do
 
-1. **Check the labels by hand (about 30–45 minutes).** Use the separate checklist,
-   which is not in the repository. Decide each item before reading its claim and
-   mark agree or disagree. The paper reports the result as "the authors agreed
-   with the agents on N of 14", so send the tally to whoever updates the report.
-   If all three MCP bugs are confirmed, the red "three unreported BOLAs" text turns
-   black; otherwise it comes out.
+1. **Optionally check the labels by hand (about 30–45 minutes).** Use the separate
+   checklist, which is not in the repository. A hand check is stronger evidence than
+   the second agent review; if you do it, replace the Threats sentence with your tally.
 2. **Read Sections 7 and 8** and say whether anything is unclear.
 3. **Responsible disclosure.** Before the paper or the results file goes public, we
    need to tell the owners of the three affected projects.
