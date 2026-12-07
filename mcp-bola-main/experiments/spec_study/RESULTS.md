@@ -45,8 +45,8 @@ for either form, even when the principal is known.
 It agreed with the first labels on TP versus FP for 57 of 60 (kappa 0.70) and on the
 cause for 46 (kappa 0.68). An adjudicating agent settled the 14 disagreements from
 both arguments and the code; this added two true positives and moved eleven false
-positives between causes, mostly to single-principal. The authors reviewed every
-changed label and every true positive. The numbers above use these final labels.
+positives between causes, mostly to single-principal. The authors verified all 60
+final labels by hand. The numbers above use these final labels.
 
 ## Alert volume (refined CodeQL + Semgrep, 51 repositories)
 

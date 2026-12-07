@@ -529,9 +529,8 @@ servers.
 first produced by LLM agents following a written rubric and reading the source at
 the scanned commit. A second, blind pass by other agents agreed on bug versus false
 positive for 57 of 60 ($\kappa=0.70$); an adjudicating agent settled the 14
-disagreements, which added two positives, and the authors reviewed the changed labels
-and all positives. The authors did not label all 60 independently, so the labels are
-not a fully human ground truth. A 60-alert sample gives wide
+disagreements, which added two positives, and the authors verified all 60 final
+labels by hand. A 60-alert sample gives wide
 intervals, and recall on real fixes rests on two cases. The specification study and
 the v2 field run reuse the same 60 alerts and were designed after seeing their
 false-positive causes, so they support the explanation rather than estimate
