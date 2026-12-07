@@ -46,7 +46,7 @@ It agreed with the first labels on TP versus FP for 57 of 60 (kappa 0.70) and on
 cause for 46 (kappa 0.68). An adjudicating agent settled the 14 disagreements from
 both arguments and the code; this added two true positives and moved eleven false
 positives between causes, mostly to single-principal. The authors then labeled all 60
-by hand; their labels matched the final labels on every group (bug vs. FP and cause). The numbers above use these final labels.
+by hand, blind to the agents' labels; their labels matched the final labels on every group (bug vs. FP and cause). The numbers above use these final labels.
 
 ## Alert volume (refined CodeQL + Semgrep, 51 repositories)
 

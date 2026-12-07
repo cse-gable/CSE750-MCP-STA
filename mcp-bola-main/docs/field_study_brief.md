@@ -25,7 +25,7 @@ part of the paper.
    rubric to decide whether it is a real bug. A second set of agents labeled all 60
    again without seeing the first labels, a third agent settled the 14
    disagreements, and we (the authors) then labeled all 60
-   by hand. Our labels matched the final labels on every one.
+   by hand without seeing the agents' labels. Our labels matched the final labels on every one.
 4. **Tested known real bugs.** We took two real, already-fixed authorization bugs in
    Python MCP servers and checked whether our detectors flag the version before the
    fix.
@@ -148,7 +148,7 @@ does with each part of editv2:
   for 46. An adjudicating agent settled the 14 disagreements: two alerts became real
   bugs (a second tool in the multi-tenant SaaS and the game backend), and eleven
   false alarms changed cause, mostly to single-user. The authors then labeled all 60
-  by hand, and the human labels matched the final labels on every group. The report and both RESULTS files use these
+  by hand, blind to the agents' labels, and the human labels matched the final labels on every group. The report and both RESULTS files use these
   final labels.
 - **Tests:** all 609 tests of the expanded benchmark pass on the merged branch.
 
