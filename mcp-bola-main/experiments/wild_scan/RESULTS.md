@@ -41,8 +41,22 @@ labelled against source read at the scanned commit by LLM agents following a wri
 | Semgrep refined only | 2/15 | 13.3% [3.7, 37.9] |
 | CodeQL refined only | 1/15 | 6.7% [1.2, 29.8] |
 | Lab rules only | 2/15 | 13.3% [3.7, 37.9] |
-| **All** | **6/60** | **10.0% [4.7, 20.1]** |
+| All, unweighted sample rate | 6/60 | 10.0% [4.7, 20.1] |
 | Only servers intended to be multi-user (33) | 6/33 | 18.2% [8.6, 34.4] |
+
+The strata were sampled equally but differ in size within the frame (multi-principal-candidate
+repositories, 258 with alerts; 19,881 groups in the four strata): both refined 10,565 (including 162 also flagged by
+the lab rules), Semgrep refined only 4,798, CodeQL refined only 1,123, lab only 3,395; 28 groups
+flagged by the lab rules and one refined detector are in no stratum and excluded from the frame. Weighted by stratum
+size, with Wilson intervals at the design's effective sample size
+(n_eff = p(1-p)/Var(p), with Var(p) = sum of W_h^2 p_h(1-p_h)/n_h; about 46 overall):
+
+| Population | Weighted precision [95%] | Sampled TPs |
+|---|---|---|
+| All groups in the frame | 9.4% [3.8, 21.2] | 6/60 |
+| Groups CodeQL refined (v1) flags | 6.7% [1.4, 27.1] | 2/30 |
+| Groups Semgrep refined flags | 8.7% [2.8, 24.2] | 3/30 |
+| Groups only the lab rules flag | 13.3% [3.7, 37.9] | 2/15 |
 
 One lab-only true positive is a REST route, not an MCP tool, so the MCP-scoped rate is 5/60
 (five tools in four projects).
@@ -72,6 +86,12 @@ share false positives.
   caller-supplied `org_id`, so it leaks other organisations' data. Flagged by CodeQL refined only.
 - **D. (Out of MCP scope) FastAPI route.** `PUT`/`DELETE /reviews/{id}` has no ownership check.
   Flagged by the lab rules.
+- **E. Same multi-tenant SaaS as A, second tool.** A deploy tool takes `tenant_id`/`user_id` as
+  arguments and, outside trusted in-process callers, resolves the tenant from them. Flagged by
+  Semgrep refined only. Added by the label adjudication.
+- **F. Game backend.** A tool builds the acting user from its own `actor_id`/`actor_role`
+  arguments, then deducts that user's coins and changes their record. Flagged by the lab rules
+  only. Added by the label adjudication.
 
 ## Recall on known real-world MCP BOLAs
 
@@ -94,11 +114,12 @@ principal comparison plus a deny inside an MCP handler; memory-hub is the cleare
 ## Interpretation
 
 1. Benchmark precision does not carry over. On the benchmark, refined CodeQL had 0 FP on held-out
-   cases; in the field its precision is about 10%. The gap is explained by two things the benchmark
+   cases; in the field its precision is about 7% (stratum-weighted; 2 of
+   the 30 sampled groups it flags). The gap is explained by two things the benchmark
    does not model: guards inside helper code (18/54) and servers that have no second principal
    (27/54).
 2. A deployment precondition is the largest single fix. Restricting to servers meant to be
-   multi-user nearly doubles precision, from 10.0% to 18.2%. Detecting that a server serves more than one
+   multi-user raises the sample rate from 10.0% to 18.2% (post hoc, overlapping intervals). Detecting that a server serves more than one
    principal belongs in the analysis, not in the triage.
 3. Real BOLAs exist and the tools find some. 5 MCP-tool BOLAs in four projects turned up in 60 sampled
    alerts, flagged by different tool combinations.
@@ -111,7 +132,7 @@ principal comparison plus a deny inside an MCP handler; memory-hub is the cleare
 `../spec_study/RESULTS.md` re-runs the refined detectors on the 51 sampled
 repositories with a blind, per-repository specification (principal accessors,
 multi-principal or not, entry points). It keeps all six true positives, raises
-precision to 17.1%, cuts the median alerts per repository from 192 to 29, and lets
+the unweighted sample rate to 17.1% (post hoc), cuts the median alerts per repository from 192 to 29, and lets
 the CodeQL query separate both real vulnerable/fixed pairs above. It does not
 remove the guarded false positives, which need models for owner-scoped queries and
 resolver helpers.

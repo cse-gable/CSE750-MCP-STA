@@ -37,7 +37,7 @@
 Authorization in MCP Servers? An Empirical Study\\[4pt]
 \large CSE 750 --- Final Project Report}
 \author{Nathan Gable \qquad Lorenzo Price\\[2pt] \small Team NL-MCP-STA}
-\date{\today}
+\date{December 2026}
 
 \begin{document}
 
@@ -50,22 +50,22 @@ which select server-side objects; acting on one without checking that the caller
 is a broken object-level authorization (BOLA) vulnerability. On a behaviorally
 validated benchmark of 20 vulnerable/secure Python pairs plus 90 behavior-preserving
 rewrites, stock CodeQL and Semgrep raise no alerts, and an existing MCP-aware rule
-set finds 0 of 9 held-out bugs because it recognizes guards by name. Two refined
-detectors that require a guard to bind the object to the trusted principal and
-dominate the effect find 6/9 and 7/9; the CodeQL query has no false positive and
-keeps its verdict on 94\% of rewrites. On 366 open-source MCP servers (47M lines),
-however, only 6 of 60 sampled alerts are real BOLAs (10.0\%, 95\% CI 4.7--20.1\%),
-and two real fixes go undetected. The benchmark had hidden a specification (who the
-principal is, whether there is more than one, where requests enter) and the forms
-real guards take. A per-repository specification, written by an LLM without access
-to labels, cuts the median alerts per repository from 192 to 29, keeps every true
-positive, raises precision to 17\%, and lets the CodeQL query separate both real
-fixes. A revised query (v2) with built-in principal models finds 27 of 34 bugs with
-one false positive on an expanded benchmark with realistic principals, where the
-original detectors flag 26 or more of 34 secure variants; on real servers it reports
-fewer guarded false positives but keeps only two of the six real BOLAs.
-Five of the six are in MCP tools; we are reporting them privately to their
-maintainers.
+set finds 0 of 9 held-out bugs because it matches the guard names and fetch shapes
+of its own examples. Two refined detectors that require a guard to bind the object to
+the trusted principal and dominate the effect find 6/9 and 7/9; the CodeQL query has
+no false positive and keeps its verdict on 94\% of rewrites. On open-source MCP
+servers this does not transfer. In a stratified sample of 60 alert groups from
+servers that appear multi-user, 6 are real BOLAs; weighted by stratum size,
+precision is about 9\%, and 6.7\% for the CodeQL query (95\% CI 1.4--27.1\%). The
+benchmark had supplied a specification (who the principal is, whether there is more
+than one, where requests enter) and only two guard forms. On the same sample, a
+per-repository specification written by an LLM without access to labels removes 24
+of 27 single-principal false positives, keeps all six real bugs, and lets the CodeQL
+query separate two real vulnerable/fixed pairs that every frozen configuration
+misses. A revised query (v2) with built-in principal models finds 27 of 34 bugs with
+one false positive on an expanded benchmark it was developed with, and as many of the
+six field bugs as the original query. Five of the six are in MCP tools; we are
+reporting them privately to their maintainers.
 \end{abstract}
 
 % ===========================================================================
@@ -95,7 +95,8 @@ We study four research questions:
 \begin{description}[leftmargin=2.6em, style=sameline]
   \item[\RQ1] How accurately do existing configurations, generic and MCP-aware,
         detect BOLA in MCP tools?
-  \item[\RQ2] What makes BOLA hard to detect statically, and why do they fail?
+  \item[\RQ2] What makes BOLA hard to detect statically, and why do existing
+        configurations fail?
   \item[\RQ3] How far can MCP-aware configurations be refined, and how robust are
         the refinements?
   \item[\RQ4] Do the results transfer to open-source MCP servers, and if not, why?
@@ -130,7 +131,7 @@ and CodeQL v2; field cases also became new benchmark pairs (dashed).}
 specification also hides what real code lacks} (Figure~\ref{fig:overview}). Told who
 the principal is, that there are several, and where requests enter, a query that
 checks the guard relation finds 7 of 9 held-out bugs with no false positive; on real
-servers, which state none of this, precision falls to about 10\%. We supply the
+servers, which state none of this, its precision falls to about 7\%. We supply the
 missing facts per repository (\S\ref{sec:spec}) and as principal models built into a
 revised query (\S\ref{sec:expanded}).
 
@@ -148,8 +149,9 @@ the gap, and tests a per-repository specification (\S\ref{sec:field}).
 It found five real BOLAs in MCP tools in four projects, which we are reporting
 privately to their maintainers.
 (6)~An expanded benchmark of 34 pairs with realistic principals, and a revised CodeQL
-query (v2) evaluated on it and on the field sample (\S\ref{sec:expanded}). All
-artifacts are public~\cite{artifact}.
+query (v2) developed on it and run on the field sample (\S\ref{sec:expanded}). The
+artifact repository~\cite{artifact} will be made public once the reported bugs are
+disclosed.
 
 % ===========================================================================
 \section{Background}
@@ -173,8 +175,9 @@ the effect.
 
 Web access-control analyses such as Nemesis~\cite{dalton2009},
 RoleCast~\cite{son2011}, FixMeUp~\cite{son2013} and MACE~\cite{monshizadeh2014}
-infer what counts as a check from consistency across many paths or roles; MCP
-servers have too few tools to compare, so we define a guard by principal binding.
+infer what counts as a check from consistency across many paths or roles. We
+instead define a guard by principal binding, which needs no other paths to compare
+against and so applies to a server with a single tool.
 MCP security work has mostly
 concerned the agent side: tool poisoning, prompt injection and credential
 exposure~\cite{hou2025,radosevich2025,mcpsecbench,hasan2025}. We know of no prior
@@ -199,8 +202,9 @@ cross-tenant attempt, directly and over a real MCP stdio session. A secure varia
 must \emph{deny} or \emph{withhold}; a vulnerable one must leak or mutate. All 445
 tests of the original benchmark and all 609 of the expanded one pass.
 
-\paragraph{Strata.} Table~\ref{tab:corpus} lists every stratum. \emph{Real-CVE}
-cases reproduce five published advisories in Python. \emph{Lab ports} translate
+\paragraph{Strata.} Table~\ref{tab:corpus} lists every stratum. \emph{CVE-derived}
+cases are our own Python reproductions of five published advisories, three of them
+from Go or TypeScript servers. \emph{Lab ports} translate
 eight scenarios of an MCP authorization lab~\cite{lab}, keeping the guard names its
 Semgrep rules target. \emph{Guard-pattern} cases are original: their vulnerable
 variants \emph{contain} a check that fails one of properties (i)--(iv), so the
@@ -213,7 +217,7 @@ presence of a check cannot separate a pair.
 Stratum & Pairs & Bugs (vulnerable variant) \\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Original pairs (frozen development/held-out split)}} \\
-Real-CVE & 5 & Session reuse, CVE-2026-52869 (REAL-001); task cancel, -52870 (REAL-002); credential reuse, -16496 (REAL-003); negated scope filter, -108586 (REAL-004); enumeration via \texttt{scope="all"}, -55604 (REAL-005) \\
+CVE-derived & 5 & Session reuse, CVE-2026-52869 (REAL-001); task cancel, -52870 (REAL-002); credential reuse, -16496 (REAL-003); negated scope filter, -108586 (REAL-004); enumeration via \texttt{scope="all"}, -55604 (REAL-005) \\
 Lab ports & 8 & Unchecked delete (S1); caller-chosen scope (S2); batch get without per-item filter (S3); \texttt{"*"} wildcard (S4); admin tool without role check (S5); write into a foreign tenant (S6); tenant key omitted from query (S7); tampered share grant (S9) \\
 Guard patterns & 7 & Guard in a helper whose name lies (G1); boolean check result ignored (G2); check on the wrong object (G3); check on one branch only (G4); check after the effect (G5); logging-only denial (G6); ownership compared to a caller-supplied user id (G7) \\
 \midrule
@@ -238,7 +242,7 @@ every rewrite's label.
 
 \paragraph{Split.} Before writing any rule, we froze a grouped split
 (\texttt{split.json}). The \emph{development} set is all eight lab ports plus G1, G3
-and G5. The \emph{held-out} set is G2, G4, G6, G7 and all five real-CVE cases.
+and G5. The \emph{held-out} set is G2, G4, G6, G7 and all five CVE-derived cases.
 Rewrites are evaluation-only for every detector. Rule files were hashed and
 committed before any held-out case or rewrite was scanned with them.
 
@@ -261,16 +265,16 @@ then mutated or returned, unless a call named \texttt{require\_org\_access},
 \texttt{require\_ownership} or similar intervenes.
 
 \paragraph{Refined Semgrep rules.} Semgrep's taint mode is
-intraprocedural~\cite{semgrep-taint}. Taint rule R1 takes as sources the selector-like
-parameters of \texttt{@*.tool()} functions (names containing \emph{id, key, grant,
-token, scope, filter, org, tenant, owner, user}), and as sinks tool return values,
+intraprocedural~\cite{semgrep-taint}. Taint rule \textsc{taint} takes as sources the selector-like
+parameters of \texttt{@*.tool()} functions (names with a word such as \emph{id, key, grant,
+token, handle, scope, filter, org, tenant, owner, user}), and as sinks tool return values,
 mutating store calls (\emph{delete, update, create, cancel}, \ldots) and nested
 subscript assignments. Guards are \emph{structural} sanitizers, never names:
-(G-a)~\texttt{if}~$\langle$object field vs.\ principal field$\rangle$\texttt{: raise};
-(G-b)~the same condition guarding a call that takes the principal; (G-c)~a call that
-receives both principal and object; (G-d)~a lookup or comprehension filter keyed by a
-principal field. Each form appears in the development set. Pattern rule R2 covers
-batch resolution through a comprehension, which Semgrep taint does not enter, and R3
+(a)~\texttt{if}~$\langle$object field vs.\ principal field$\rangle$\texttt{: raise};
+(b)~the same condition guarding a call that takes the principal; (c)~a call that
+receives both principal and object; (d)~a lookup or comprehension filter keyed by a
+principal field. Each form appears in the development set. Pattern rule \textsc{batch} covers
+batch resolution through a comprehension, which Semgrep taint does not enter, and \textsc{sentinel}
 a \texttt{"*"}/\texttt{"all"} sentinel that widens a result without a
 principal-bound call.
 
@@ -303,7 +307,7 @@ suppressed exception is not a guard. \emph{Sinks} add more mutating methods and
 exclude logging.
 
 \paragraph{Scoring.} A TP is a flagged vulnerable variant file, an FP a flagged
-secure one. \emph{Stability} is the share of rewrite pairs whose verdict equals the
+secure one. \emph{Stability} is the number of rewrite pairs whose verdict equals the
 parent's.
 
 % ===========================================================================
@@ -319,16 +323,17 @@ Table~\ref{tab:main} gives the results on the original 20 pairs;
 \toprule
  & \multicolumn{2}{c}{Split} & \multicolumn{3}{c}{Stratum (all 20 pairs)} & Rewrites (90) \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-7}
-Configuration & Dev (11) & Held-out (9) & Lab (8) & Guard (7) & Real (5) & TP / FP / stable \\
+Configuration & Dev (11) & Held-out (9) & Lab (8) & Guard (7) & CVE (5) & TP / FP / stable \\
 \midrule
 B1 CodeQL stock          & 0 & 0 & 0 & 0 & 0 & 0 / 0 / 90 \\
 B2 Semgrep \texttt{auto} & 0 & 0 & 0 & 0 & 0 & 0 / 0 / 90 \\
 B3 Lab rules (MCP-aware) & 6 & 0 & 5 & 1 & 0 & 30 / 8 / 81 \\
-Ours: Semgrep refined    & 11 (1 FP) & 6 (1 FP) & 8 & 5 (1 FP) & 4 (1 FP) & 76 / 28 / 66 \\
+Ours: Semgrep refined    & 11 (1) & 6 (1) & 8 & 5 (1) & 4 (1) & 76 / 28 / 66 \\
 Ours: CodeQL v1          & 10 & \textbf{7} & 7 & \textbf{7} & 3 & 77 / \textbf{5} / \textbf{85} \\
 \bottomrule
 \end{tabular}
-\caption{Original benchmark: bugs found, with false positives where nonzero.
+\caption{Original benchmark: bugs found, with false positives on secure variants in
+parentheses where nonzero.
 Held-out recall CIs (Wilson 95\%): Semgrep refined 35--88\%, CodeQL v1 45--94\%. The
 generic baselines are trivially stable because they never alert.}
 \label{tab:main}
@@ -338,28 +343,29 @@ generic baselines are trivially stable because they never alert.}
 \label{sec:rq1}
 
 \paragraph{Generic configurations are blind to BOLA.} Stock CodeQL and
-\texttt{-{}-config=auto} raised \emph{zero alerts of any kind} on all 341 benchmark
-files, and stock CodeQL stays silent on the expanded benchmark. Neither models
+\texttt{-{}-config=auto} raised \emph{zero alerts of any kind} on every benchmark
+file, original and rewritten, and stock CodeQL stays silent on the expanded benchmark. Neither models
 object-level authorization (the stock suite has no query tagged CWE-639/862/863), so
 the silence says nothing about security.
 
 \paragraph{The MCP-aware rules work only on familiar code.} The lab's rules found 5
 of 8 bugs in ports of their own scenarios, 1 of 7 guard-pattern bugs, and 0 of 5
-real-CVE bugs, with no false positives. On the held-out set they found nothing.
+CVE-derived bugs, with no false positives. On the held-out set they found nothing.
 The one guard-pattern hit (G5, check after the effect) is principled: the rule
 requires the guard to lie between the fetch and the mutation.
 
 \subsection{RQ2: Why detection fails}
 \label{sec:rq2}
 
-We find four failure mechanisms. Each is supported by specific cases and, where a
+We find four failure mechanisms in the detectors' reasoning, (1)--(4), and one
+gap in the benchmark itself, (5). Each is supported by specific cases and, where a
 rewrite applies, by the rewrites.
 
 \paragraph{(1--2) Names and spelling.} With guard helpers imported under neutral
 names, the lab rules report three secure variants as vulnerable (S1, S5, G5); across
 all rewrites they change verdict on 9 of 90 pairs. REAL-001 reads
 \texttt{SESSIONS[session\_id]}, while the lab's rule expects \texttt{store.get\_*()};
-every real-CVE reproduction uses dictionary stores, and the lab rules miss them all.
+every CVE-derived reproduction uses dictionary stores, and the lab rules miss them all.
 
 \paragraph{(3) Intraprocedural reasoning.} Semgrep's taint analysis does not look
 into callees. Our Semgrep rules therefore cannot see the check inside
@@ -375,7 +381,7 @@ which follows calls and checks that callees can raise, handles G1 and G2 correct
 than data flow. In S4, REAL-004 and REAL-005, the selector decides \emph{which}
 objects are returned (\texttt{"*"}, \texttt{"all"}, a negated tag filter), not
 \emph{whose} key is used to look one up. Taint tracking misses this by construction;
-both CodeQL queries miss all three. Our Semgrep R3 pattern catches the two sentinel
+both CodeQL queries miss all three. Our \textsc{sentinel} pattern catches the two sentinel
 cases (S4, REAL-005) because it encodes the shape directly. The negated filter
 (REAL-004) evades every configuration.
 
@@ -388,12 +394,12 @@ use. Table~\ref{tab:facts} lists both with the field evidence of \S\ref{sec:fiel
 
 \begin{table*}[t]
 \centering\footnotesize
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}Xc>{\raggedright\arraybackslash}p{1.65cm}@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.05cm}>{\raggedright\arraybackslash}Xc>{\raggedright\arraybackslash}p{1.65cm}@{}}
 \toprule
 What real code must supply & Benchmark & Open-source servers & FPs & With spec \\
 \midrule
 A second principal & Always two tenants & 21 of the 51 sampled servers are stdio, local or single-credential & 27 & $-24$ \\
-The principal; the entry points & \texttt{current\_\allowbreak principal()}; \texttt{@mcp.tool} & Tokens, claims, \texttt{ContextVar}s; resource handlers, the low-level API & -- & recall 0/2\,$\to$\,2/2 \\
+The principal; the entry points & \texttt{current\_principal()}; \texttt{@mcp.tool} & Tokens, claims, \texttt{ContextVar}s; resource handlers, the low-level API & -- & recall 0/2\,$\to$\,2/2 \\
 How a guard is written & \texttt{if}\ldots\texttt{raise}; scoped \texttt{get} & Owner-scoped ORM/SQL queries, resolver helpers, dead code & 18 & $-1$ \\
 What is owned; who enforces & Owned fixtures; the server & Public data, test values; upstream APIs & 9 & $0$ \\
 \bottomrule
@@ -409,7 +415,7 @@ per-repository specification (\S\ref{sec:spec}).}
 
 \paragraph{Held-out accuracy.} On the original held-out split, the refined Semgrep
 rules found 6 of 9 bugs with one false positive, and CodeQL v1 found 7 of 9 with
-none; all baselines found 0. Semgrep misses G2 (mechanism 3) and G6, where the G-c
+none; all baselines found 0. Semgrep misses G2 (mechanism 3) and G6, where the form-(c)
 sanitizer matched a check inside the \emph{condition} of a logging-only branch; its
 false positive, REAL-003-secure, uses a guard form absent from development. CodeQL's
 two misses are the implicit flows of mechanism (4), and it had no false positives.
@@ -429,27 +435,6 @@ summaries fix this (\S\ref{sec:expanded}).
 \section{Expanded Benchmark and CodeQL v2}
 \label{sec:expanded}
 
-\begin{table*}[t]
-\centering\small
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lccccccc@{}}
-\toprule
- & \multicolumn{2}{c}{Original split} & \multicolumn{3}{c}{Post-freeze} & & Rewrites (117) \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){8-8}
-Configuration & Dev (11) & Held-out (9) & Field (8) & Layered (5) & New (1) & All (34) & TP / FP / stable \\
-\midrule
-B1 CodeQL stock & 0      & 0     & 0     & 0     & 0     & 0              & 0 / 0 / 117 \\
-B3 Lab rules    & 6      & 0     & 1 (1) & 0     & 0     & 7 (1)          & 34 / 12 / 108 \\
-Semgrep refined & 11 (9) & 8 (6) & 7 (7) & 4 (4) & 1 (1) & 31 (27)        & 111 / 102 / 107 \\
-CodeQL v1       & 10 (8) & 7 (6) & 7 (7) & 4 (4) & 1 (1) & 29 (26)        & 107 / 98 / 111 \\
-CodeQL v2       & 9      & 7     & 7     & 4 (1) & 0     & \textbf{27 (1)} & 100 / \textbf{0} / \textbf{117} \\
-\bottomrule
-\end{tabular}
-\caption{Expanded benchmark with realistic principals: bugs found, with false
-positives on secure variants in parentheses where nonzero. Wilson 95\% CI for
-CodeQL v2 recall on all 34 pairs: 63--90\%.}
-\label{tab:expanded}
-\end{table*}
 
 \paragraph{The frozen detectors lose separation.} On the expanded benchmark
 (Table~\ref{tab:expanded}), with realistic principals, the
@@ -458,8 +443,9 @@ secure variants, and their rewrite false positives rise from 28 to 102 (Semgrep)
 from 5 to 98 (CodeQL v1). The rules are unchanged: this is the field study's
 principal gap, reproduced on the benchmark.
 
-\paragraph{CodeQL v2 restores it.} v2 finds 27 of 34 bugs, has one false positive
-(R3-secure), and keeps its verdict on all 117 rewrite pairs, including every
+\paragraph{CodeQL v2 restores it, on its development data.} v2 finds 27 of 34 bugs, has one false positive
+(R3-secure), and keeps its verdict on all 117 rewrite pairs (which cover 27 of the 34
+pairs), including every
 \emph{extract\_helper} pair. Of its seven misses, three are the implicit flows of
 mechanism (4); three put the principal next to the selector, so the code looks
 user-scoped (in S2, \texttt{org\_id or session.tenant\_id}; in R4,
@@ -468,23 +454,38 @@ the object has no owner); and in W8 the effect happens outside the tool.
 
 \paragraph{CodeQL v2 on real servers.} We ran v2, unchanged and with no
 specification, on the field sample at the scanned commits (58 of the 60 labeled
-groups; on two repositories its evaluation exhausted the disk). It is quieter than
-v1 (median 46 alerts per repository against 74) and reports only 5 of the 17 guarded
-groups it scanned, where the specification left 17 of 18 (Figure~\ref{fig:field}). But it keeps 2 of
-the 6 true positives, both in the multi-tenant SaaS (one of them v1 missed). Neither
-query flags the REST route or the game tool, which only the lab rules found; v1 also
-missed the SSO case; and v2 loses the unauthenticated server's tool that v1 found. That loss has a
-simple cause: the caller's ids reach only the comparison inside an ORM
-\texttt{where} clause, and v2 does not carry taint through it, so the query result
-is never tainted. The same blind spot plausibly explains part of the cleared guarded
-groups, which are mostly owner-scoped ORM queries: v2 stops reporting them without
-checking that the scope binds the principal. With no deployment model it still flags
-13 of the 27 single-principal groups; its precision is 8.3\% (2/24), or 16.7\% (2/12)
-behind the specification's gate. It flags neither version of either real fix
+groups; on two repositories its evaluation exhausted the disk). The sample holds only
+groups the frozen detectors raised, so the 186 groups that only v2 raises are
+unlabeled, and v2's precision here is conditional on the sample. Against v1, its
+predecessor, v2 finds the same number of real bugs, 2 of 6, but not the same two: it
+adds a second tool in the multi-tenant SaaS and loses the unauthenticated server's
+tool. That loss has a simple cause: the caller's ids reach only the comparison
+inside an ORM \texttt{where} clause, and v2 does not carry taint through it, so the
+query result is never tainted. Neither query flags the SSO case, the REST route or
+the game tool. Of the 17 guarded groups it scanned, v2 reports 5 and v1 8,
+plausibly in part through the same blind spot, since
+most are owner-scoped ORM queries: v2 stops reporting them without checking that
+the scope binds the principal. Its median per repository is lower than v1's (46
+against 74 alerts on the 47 repositories with valid v1 records), but its total is
+higher (8,870 against 7,781). With no deployment model it still flags 13 of the 27
+single-principal groups; on the sample its precision is 8.3\% (2/24), or 16.7\%
+(2/12) behind the specification's gate. It flags neither version of either real fix
 (Langflow's selector is named \texttt{uri}, outside the name heuristic).
 
 % ===========================================================================
 \section{Discussion}
+
+\paragraph{Answers to the research questions.} \RQ1: generic suites raise nothing,
+and the MCP-aware rules find only bugs shaped like their own examples (0 of 9
+held-out). \RQ2: four reasoning failures (guard names, fetch shapes,
+intraprocedural analysis, implicit flows) and two things the benchmark silently
+supplies (the deployment specification and the guard forms). \RQ3: binding the
+guard to the principal and requiring dominance reaches 7 of 9 held-out bugs with no
+false positive and 94\% rewrite stability, and v2's narrower call summaries reach
+full stability on its development benchmark. \RQ4: no; about 7\% of the CodeQL query's
+field alerts are real, because real servers lack the specification and write guards
+in other forms. Supplying the specification removes most single-principal noise;
+guard forms remain open.
 
 \paragraph{Specification and vocabulary.} Rules that look for ``a fetch without
 \texttt{require\_org\_access}'' fail in both directions once names change. Encoding
@@ -517,24 +518,30 @@ Labels hold only under the stated trust model and in-memory data stores. CodeQL 
 was written after the field study, alongside the post-freeze pairs, and its
 principal models include the benchmark's own identity helpers, so its benchmark
 results are development-set results. File-level scoring could reward a mislocated
-alert, and selectors are found by parameter name, so one named \texttt{q},
-\texttt{path} or \texttt{uri} is missed.
+alert, and selectors are found by parameter name, so in a tool function one named
+\texttt{q}, \texttt{path} or \texttt{uri} is missed.
 
 \paragraph{External.} The benchmark is small (20 original pairs, 9 held-out bugs; 34
-expanded); its real-CVE arm reproduces mechanisms, three from Go or TypeScript
-servers.
+expanded); its CVE-derived cases are our own reproductions of mechanisms,
+three from Go or TypeScript servers.
 
 \paragraph{Field study.} The 637 censused repositories are the most relevant of
-7,012 by search ranking, not a random sample of all MCP servers. Field labels were
-first produced by LLM agents following a written rubric and reading the source at
-the scanned commit. A second, blind pass by other agents agreed on bug versus false
-positive for 57 of 60 ($\kappa=0.70$); an adjudicating agent settled the 14
-disagreements, which added two positives, and the authors verified all 60 final
-labels by hand. A 60-alert sample gives wide
-intervals, and recall on real fixes rests on two cases. The specification study and
-the v2 field run reuse the same 60 alerts and were designed after seeing their
-false-positive causes, so they support the explanation rather than estimate
-precision on fresh data.
+7,012 by search ranking, not a random sample of all MCP servers. We skipped GitHub
+forks but did not deduplicate copied or vendored code, so totals may count the same
+code more than once. The sampling frame is the repositories that regex signals
+classed as multi-principal, and 21 of the 51 sampled turned out single-principal.
+Field labels come from LLM agents: two passes agreed on bug versus false positive
+for 57 of 60 ($\kappa=0.70$), an adjudicating agent settled 14 disagreements and
+added two positives, and the authors then checked all 60 final labels by hand. The
+authors' check was not blind, and we report no human--agent agreement figure. A
+60-alert sample gives wide intervals, and recall on real fixes rests on two cases.
+The specification study and the v2 field run reuse the same 60 alerts and were
+designed after seeing their false-positive causes, so they support the explanation
+rather than estimate precision on fresh data.
+
+\paragraph{Ethics and disclosure.} We never executed code from scanned repositories.
+We withhold the names of projects with real bugs and are notifying their maintainers
+privately before the paper or artifact is made public.
 
 % ===========================================================================
 \section{Future Work and Conclusion}
@@ -551,12 +558,12 @@ Static analysis does not find BOLA in MCP servers out of the box. Generic suites
 silent, and the one MCP-aware rule set catches only code that looks like its own
 examples. Checking authorization as a relation between principal, object and effect,
 interprocedurally and with dominance, found 7 of 9 held-out bugs without a false
-positive. On real servers precision falls to about 10\%, because the benchmark had
+positive. On real servers its precision falls to about 7\%, because the benchmark had
 supplied the specification the analysis assumes and used only two guard forms.
 Supplying the specification per repository removes nearly all single-principal
 noise and lets the CodeQL query separate both real fixes; building principal models
-into the query restores separation on a benchmark with realistic principals, but on
-real servers it loses real bugs the specification keeps.
+into the query restores separation on its development benchmark, but on
+real servers it finds no more real bugs than the original query.
 Modeling query-scoped and resolver guards is the remaining step, and the MCP
 ecosystem is young enough to standardize the specification now.
 

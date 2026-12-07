@@ -26,7 +26,7 @@ Labels are the final, author-reviewed field labels (see `../wild_scan/RESULTS.md
 | FP-single-principal (27) | 27 | 3 | 3 |
 | FP-not-object (6) | 6 | 6 | 6 |
 | FP-upstream-authz (3) | 3 | 3 | 3 |
-| **Kept / precision** | 59 / 10.2% [4.7, 20.5] | 36 / 16.7% [7.9, 31.9] | **35 / 17.1% [8.1, 32.7]** |
+| **Kept / sample precision (unweighted)** | 59 / 10.2% [4.7, 20.5] | 36 / 16.7% [7.9, 31.9] | **35 / 17.1% [8.1, 32.7]** |
 
 For comparison, filtering on the labellers' own judgement of intended multi-user use
 gave 6/33 = 18.2% [8.6, 34.4]. The blind specifications classify 21 of the 51 repositories as
@@ -76,8 +76,11 @@ these two cases were written from the vulnerable files only.
 
 ## Takeaways
 
-1. The deployment fact is the largest single lever. It nearly doubles precision and
-   cuts alert volume by 85% (median) without losing a true positive.
+1. The deployment fact is the largest single lever. On the sample it removes 24 of 27
+   single-principal false positives without losing a true positive, and cuts total
+   alert volume by 57% (median by 85%). The sample-rate change (10.0% to 17.1%) is post
+   hoc and its intervals overlap, so it explains the false positives rather than
+   measuring a gain.
 2. Principal facts are needed for recall on real fixes, but they do not remove
    guarded false positives. Those need guard models for scoped queries and resolver
    helpers.
@@ -104,8 +107,9 @@ unscored groups are false positives (one guarded, one upstream authorization).
 
 - v2 reports only 5 of the 17 scored guarded groups, against 17 of 18 with the
   specification (see the ORM caveat below).
-- It keeps 2 of the 6 true positives, both in the multi-tenant SaaS; v1 flagged only
-  one of them. Neither CodeQL query flags the REST route or the game tool, which only
+- It keeps 2 of the 6 true positives, both in the multi-tenant SaaS; v1 also flags 2
+  of 6, but only one of these. On the same 17 scanned guarded groups, v2 reports 5 and
+  v1 8. Neither CodeQL query flags the REST route or the game tool, which only
   the lab rules found, and v1 also missed the SSO case. v2 no longer flags the
   unauthenticated server's tool that trusts a caller-supplied organization id, which
   v1 found. Cause: the caller's ids reach only the `==` comparisons inside an ORM

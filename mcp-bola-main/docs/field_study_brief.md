@@ -35,7 +35,7 @@ part of the paper.
 | Question | Answer |
 |---|---|
 | How many alerts? | About **69,000**, a median of 87 per repository. That is more alerts than tools. |
-| How many are real bugs? | **6 of 60 sampled (10.0%)**, with a 95% confidence interval of 4.7–20.1%. |
+| How many are real bugs? | **6 of 60 sampled.** Weighted by how big each group of alerts is, about **9%** overall (95% CI 3.8–21.2%) and **6.7%** for our CodeQL query (1.4–27.1%). |
 | Is it better when CodeQL and Semgrep agree? | **No.** Alerts both flag score 1 real bug out of 15; each tool alone scores 1 or 2. |
 | Do we catch known real bugs? | **0 of 2.** We miss the Langflow CVE (CVE-2026-105699) completely, and our alerts on the other one don't change after the fix. |
 
@@ -77,7 +77,7 @@ the detectors.
 | | Before | With the facts |
 |---|---|---|
 | Real bugs kept | 6 of 6 | **6 of 6** |
-| Precision on the 60 alerts | 10.0% | **17.1%** |
+| Precision on the 60 alerts (unweighted) | 10.0% | **17.1%** |
 | Median alerts per repository (these 51) | 192 | **29** |
 | False alarms on single-user servers | 27 | **3** |
 | "The check was there" false alarms | 18 | 17 |
@@ -141,7 +141,7 @@ does with each part of editv2:
   was off. All 20 secure variants are flagged under `extract_helper`, 18 of them
   newly; G1 and REAL-003 were already false positives. The hand-check note is now
   the label-review sentence in Threats (see Label review below); no red text remains.
-- **New: v2 on the field sample** (your future-work item 6). It clears 12 of 17 missed-guard false alarms but keeps 2 of 6 real bugs, losing one that v1 found: taint does not pass through the `==` inside an ORM `where(...)` clause, which likely also explains some of the cleared false alarms. On two repositories it used more than 9 GB of disk. See
+- **New: v2 on the field sample** (your future-work item 6). It clears 12 of 17 missed-guard false alarms and keeps 2 of 6 real bugs, the same number as v1 but not the same two; it loses one that v1 found: taint does not pass through the `==` inside an ORM `where(...)` clause, which likely also explains some of the cleared false alarms. On two repositories it used more than 9 GB of disk. See
   `experiments/spec_study/RESULTS.md`.
 - **Label review.** A second set of agents re-labeled all 60 without seeing the
   first labels. They agreed on bug versus false alarm for 57 of 60 and on the cause
@@ -160,3 +160,19 @@ does with each part of editv2:
    one with the REST route).
 
 Full numbers: `experiments/wild_scan/RESULTS.md` and `experiments/spec_study/RESULTS.md`.
+
+## Review fixes (before submission)
+
+An independent reviewer pass flagged four problems; the report now:
+
+- reports field precision weighted by stratum size and per detector (about 9% overall, 6.7% for
+  CodeQL v1), and states the sampling frame (repositories regex-classed as multi-user);
+- compares CodeQL v2 with v1 (both find 2 of 6 real bugs), says the v2 sample is conditional on
+  the frozen detectors, and gives total alerts next to medians;
+- marks v2's expanded-benchmark results as development results, and says which pairs have rewrites;
+- says the label agreement is between agent passes and that the authors' check was not blind,
+  and adds that the specification study's gain is post hoc and partly built in.
+
+It also renames the "Real-CVE" stratum to "CVE-derived", states the specification's change to
+non-tool sources, answers each research question explicitly, adds an ethics and disclosure
+paragraph, fixes the artifact claim (public after disclosure) and the missing Langflow reference.
