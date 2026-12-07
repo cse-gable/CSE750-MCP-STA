@@ -33,7 +33,7 @@ on 13,691 of 24,289 handler-level alert groups.
 60 handler-level alert groups were drawn from multi-principal-candidate repositories: 15 per
 agreement stratum, seed 750, at most one per repository per stratum (51 repositories). Each was
 labelled against source read at the scanned commit by LLM agents following a written rubric
-(a second blind agent pass and an adjudicating agent, then verification of all 60 final labels by hand by the authors; see `../spec_study/RESULTS.md`). Repository code was never executed.
+(a second blind agent pass and an adjudicating agent, then hand labeling of all 60 by the authors, which matched the final labels on every group; see `../spec_study/RESULTS.md`). Repository code was never executed.
 
 | Stratum | TP | precision [95% Wilson] |
 |---|---|---|
