@@ -54,17 +54,17 @@ set finds 0 of 9 held-out bugs because it recognizes guards by name. Two refined
 detectors that require a guard to bind the object to the trusted principal and
 dominate the effect find 6/9 and 7/9; the CodeQL query has no false positive and
 keeps its verdict on 94\% of rewrites. On 366 open-source MCP servers (47M lines),
-however, only 4 of 60 sampled alerts are real BOLAs (6.7\%, 95\% CI 2.6--15.9\%),
+however, only 6 of 60 sampled alerts are real BOLAs (10.0\%, 95\% CI 4.7--20.1\%),
 and two real fixes go undetected. The benchmark had hidden a specification (who the
 principal is, whether there is more than one, where requests enter) and the forms
 real guards take. A per-repository specification, written by an LLM without access
 to labels, cuts the median alerts per repository from 192 to 29, keeps every true
-positive, raises precision to 11\%, and lets the CodeQL query separate both real
+positive, raises precision to 17\%, and lets the CodeQL query separate both real
 fixes. A revised query (v2) with built-in principal models finds 27 of 34 bugs with
 one false positive on an expanded benchmark with realistic principals, where the
 original detectors flag 26 or more of 34 secure variants; on real servers it reports
-fewer guarded false positives but keeps only one of the four real BOLAs.
-Three of the four are in MCP tools; we are reporting them privately to their
+fewer guarded false positives but keeps only two of the six real BOLAs.
+Five of the six are in MCP tools; we are reporting them privately to their
 maintainers.
 \end{abstract}
 
@@ -130,7 +130,7 @@ and CodeQL v2; field cases also became new benchmark pairs (dashed).}
 specification also hides what real code lacks} (Figure~\ref{fig:overview}). Told who
 the principal is, that there are several, and where requests enter, a query that
 checks the guard relation finds 7 of 9 held-out bugs with no false positive; on real
-servers, which state none of this, precision falls to about 7\%. We supply the
+servers, which state none of this, precision falls to about 10\%. We supply the
 missing facts per repository (\S\ref{sec:spec}) and as principal models built into a
 revised query (\S\ref{sec:expanded}).
 
@@ -145,8 +145,8 @@ MCP-aware rule set, with an analysis of why they fail (\S\ref{sec:rq1}--\ref{sec
 (v1), evaluated on held-out cases, SDK code and rewrites (\S\ref{sec:rq3}).
 (5)~A field study on 366 open-source MCP servers that measures precision, explains
 the gap, and tests a per-repository specification (\S\ref{sec:field}).
-It found three real BOLAs in MCP tools, which we are reporting privately to their
-maintainers.
+It found five real BOLAs in MCP tools in four projects, which we are reporting
+privately to their maintainers.
 (6)~An expanded benchmark of 34 pairs with realistic principals, and a revised CodeQL
 query (v2) evaluated on it and on the field sample (\S\ref{sec:expanded}). All
 artifacts are public~\cite{artifact}.
@@ -392,14 +392,14 @@ use. Table~\ref{tab:facts} lists both with the field evidence of \S\ref{sec:fiel
 \toprule
 What real code must supply & Benchmark & Open-source servers & FPs & With spec \\
 \midrule
-A second principal & Always two tenants & 21 of the 51 sampled servers are stdio, local or single-credential & 19 & $-18$ \\
+A second principal & Always two tenants & 21 of the 51 sampled servers are stdio, local or single-credential & 27 & $-24$ \\
 The principal; the entry points & \texttt{current\_\allowbreak principal()}; \texttt{@mcp.tool} & Tokens, claims, \texttt{ContextVar}s; resource handlers, the low-level API & -- & recall 0/2\,$\to$\,2/2 \\
-How a guard is written & \texttt{if}\ldots\texttt{raise}; scoped \texttt{get} & Owner-scoped ORM/SQL queries, resolver helpers, dead code & 23 & $-1$ \\
-What is owned; who enforces & Owned fixtures; the server & Public data, test values; upstream APIs & 14 & $-6$ \\
+How a guard is written & \texttt{if}\ldots\texttt{raise}; scoped \texttt{get} & Owner-scoped ORM/SQL queries, resolver helpers, dead code & 18 & $-1$ \\
+What is owned; who enforces & Owned fixtures; the server & Public data, test values; upstream APIs & 9 & $0$ \\
 \bottomrule
 \end{tabularx}
 \caption{What the original benchmark supplies and real servers do not. ``FPs''
-splits the field sample's 56 false positives; ``With spec'' is the change under a
+splits the field sample's 54 false positives; ``With spec'' is the change under a
 per-repository specification (\S\ref{sec:spec}).}
 \label{tab:facts}
 \end{table*}
@@ -469,16 +469,17 @@ the object has no owner); and in W8 the effect happens outside the tool.
 \paragraph{CodeQL v2 on real servers.} We ran v2, unchanged and with no
 specification, on the field sample at the scanned commits (58 of the 60 labeled
 groups; on two repositories its evaluation exhausted the disk). It is quieter than
-v1 (median 46 alerts per repository against 74) and reports only 9 of the 22 guarded
-groups, where the specification left 22 of 23 (Figure~\ref{fig:field}). But it keeps 1 of the 4 true
-positives: the REST route is outside both queries' sources, v1 also missed the SSO
-case, and v2 loses the unauthenticated server's tool that v1 found. That loss has a
+v1 (median 46 alerts per repository against 74) and reports only 5 of the 17 guarded
+groups it scanned, where the specification left 17 of 18 (Figure~\ref{fig:field}). But it keeps 2 of
+the 6 true positives, both in the multi-tenant SaaS (one of them v1 missed). Neither
+query flags the REST route or the game tool, which only the lab rules found; v1 also
+missed the SSO case; and v2 loses the unauthenticated server's tool that v1 found. That loss has a
 simple cause: the caller's ids reach only the comparison inside an ORM
 \texttt{where} clause, and v2 does not carry taint through it, so the query result
 is never tainted. The same blind spot plausibly explains part of the cleared guarded
 groups, which are mostly owner-scoped ORM queries: v2 stops reporting them without
 checking that the scope binds the principal. With no deployment model it still flags
-11 of the 19 single-principal groups; its precision is 4.2\% (1/24), or 8.3\% (1/12)
+13 of the 27 single-principal groups; its precision is 8.3\% (2/24), or 16.7\% (2/12)
 behind the specification's gate. It flags neither version of either real fix
 (Langflow's selector is named \texttt{uri}, outside the name heuristic).
 
@@ -525,11 +526,12 @@ servers.
 
 \paragraph{Field study.} The 637 censused repositories are the most relevant of
 7,012 by search ranking, not a random sample of all MCP servers. Field labels were
-produced by LLM agents following a written rubric and reading the source at the
-scanned commit. A second agent, not shown the first labels, re-labeled 14
-of the 60 (all four positives and ten negatives across all four causes): it agreed
-on bug versus false positive for all 14 and on the cause for 12. The authors did not
-re-label alerts by hand. A 60-alert sample gives wide
+first produced by LLM agents following a written rubric and reading the source at
+the scanned commit. A second, blind pass by other agents agreed on bug versus false
+positive for 57 of 60 ($\kappa=0.70$); an adjudicating agent settled the 14
+disagreements, which added two positives, and the authors reviewed the changed labels
+and all positives. The authors did not label all 60 independently, so the labels are
+not a fully human ground truth. A 60-alert sample gives wide
 intervals, and recall on real fixes rests on two cases. The specification study and
 the v2 field run reuse the same 60 alerts and were designed after seeing their
 false-positive causes, so they support the explanation rather than estimate
@@ -550,7 +552,7 @@ Static analysis does not find BOLA in MCP servers out of the box. Generic suites
 silent, and the one MCP-aware rule set catches only code that looks like its own
 examples. Checking authorization as a relation between principal, object and effect,
 interprocedurally and with dominance, found 7 of 9 held-out bugs without a false
-positive. On real servers precision falls to about 7\%, because the benchmark had
+positive. On real servers precision falls to about 10\%, because the benchmark had
 supplied the specification the analysis assumes and used only two guard forms.
 Supplying the specification per repository removes nearly all single-principal
 noise and lets the CodeQL query separate both real fixes; building principal models

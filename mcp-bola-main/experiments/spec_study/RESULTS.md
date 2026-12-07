@@ -17,33 +17,36 @@ handler (`principal` column), if its repository is specified as multi-principal
 (`gate`), or both (`full`). The lab rules take no specification, so only the gate
 can remove their alerts.
 
-| Label (original count) | principal facts only | deployment gate only | full spec |
+Labels are the final, author-reviewed field labels (see `../wild_scan/RESULTS.md`).
+
+| Label (count) | principal facts only | deployment gate only | full spec |
 |---|---|---|---|
-| TP (4) | 4 | 4 | 4 |
-| FP-guarded (23) | 22 | 23 | 22 |
-| FP-single-principal (19) | 19 | 1 | 1 |
-| FP-not-object (10) | 10 | 5 | 5 |
-| FP-upstream-authz (4) | 4 | 3 | 3 |
-| **Kept / precision** | 59 / 6.8% | 36 / 11.1% | **35 / 11.4% [4.5, 26.0]** |
+| TP (6) | 6 | 6 | 6 |
+| FP-guarded (18) | 17 | 18 | 17 |
+| FP-single-principal (27) | 27 | 3 | 3 |
+| FP-not-object (6) | 6 | 6 | 6 |
+| FP-upstream-authz (3) | 3 | 3 | 3 |
+| **Kept / precision** | 59 / 10.2% [4.7, 20.5] | 36 / 16.7% [7.9, 31.9] | **35 / 17.1% [8.1, 32.7]** |
 
 For comparison, filtering on the labellers' own judgement of intended multi-user use
-gave 4/33 = 12.1%. The blind specifications classify 21 of the 51 repositories as
+gave 6/33 = 18.2% [8.6, 34.4]. The blind specifications classify 21 of the 51 repositories as
 single-principal, although all 51 were regex-classified as multi-principal
 candidates.
 
-Of the 23 guarded false positives, 9 come from the lab rules only. Of the 14 that our
+Of the 18 guarded false positives, 8 come from the lab rules only. Of the 10 that our
 refined detectors raise, the principal facts remove 1 (a guard keyed to a
 `ContextVar` principal). From the label reasons, the remaining guards are mostly
 owner-scoped ORM or SQL queries (`select(...).where(X.owner_id == user.id)`, SQL
 with `AND api_key_hash = %s`) and resolver helpers that return an already-checked
-object, plus two in code that is no longer mounted. Our guard model has no barrier
+object. Our guard model has no barrier
 for either form, even when the principal is known.
 
-**Label check.** A second agent, not shown the first labels, re-labeled 14 of the 60
-groups from source (all 4 TPs and 10 FPs across all four causes). It agreed on TP
-versus FP for all 14 and on the FP cause for 12; the two differences are between FP
-causes (guarded vs. not-object, single-principal vs. not-object), so no precision
-figure changes. The groups were not re-labeled by hand.
+**Labels.** A second, blind pass by other agents re-labeled all 60 groups from source.
+It agreed with the first labels on TP versus FP for 57 of 60 (kappa 0.70) and on the
+cause for 46 (kappa 0.68). An adjudicating agent settled the 14 disagreements from
+both arguments and the code; this added two true positives and moved eleven false
+positives between causes, mostly to single-principal. The authors reviewed every
+changed label and every true positive. The numbers above use these final labels.
 
 ## Alert volume (refined CodeQL + Semgrep, 51 repositories)
 
@@ -92,17 +95,18 @@ unscored groups are false positives (one guarded, one upstream authorization).
 
 | Label (scored) | v2 | v2 + deployment gate |
 |---|---|---|
-| TP (4) | 1 | 1 |
-| FP-guarded (22) | 9 | 9 |
-| FP-single-principal (19) | 11 | 0 |
-| FP-not-object (10) | 0 | 0 |
-| FP-upstream-authz (3) | 3 | 2 |
-| **Kept / precision** | 24 / 4.2% [0.7, 20.2] | 12 / 8.3% [1.5, 35.4] |
+| TP (6) | 2 | 2 |
+| FP-guarded (17) | 5 | 5 |
+| FP-single-principal (27) | 13 | 1 |
+| FP-not-object (6) | 2 | 2 |
+| FP-upstream-authz (2) | 2 | 2 |
+| **Kept / precision** | 24 / 8.3% [2.3, 25.8] | 12 / 16.7% [4.7, 44.8] |
 
-- v2 reports only 9 of the 22 scored guarded groups, against 22 of 23 with the
+- v2 reports only 5 of the 17 scored guarded groups, against 17 of 18 with the
   specification (see the ORM caveat below).
-- It keeps 1 of the 4 true positives. The REST route is outside both CodeQL
-  queries' sources, and v1 also missed the SSO case. v2 no longer flags the
+- It keeps 2 of the 6 true positives, both in the multi-tenant SaaS; v1 flagged only
+  one of them. Neither CodeQL query flags the REST route or the game tool, which only
+  the lab rules found, and v1 also missed the SSO case. v2 no longer flags the
   unauthenticated server's tool that trusts a caller-supplied organization id, which
   v1 found. Cause: the caller's ids reach only the `==` comparisons inside an ORM
   `select(...).where(...)` clause, and v2 propagates no taint through a comparison,

@@ -13,21 +13,29 @@ three detectors raised 68,853 alerts; the median repository received 87.
 \paragraph{Precision.} We grouped alerts by handler and drew a stratified random
 sample of 60 groups from multi-principal repositories: 15 where both refined detectors
 agree, 15 from each refined detector alone, and 15 from the lab rules alone, at most
-one per repository per stratum (51 repositories). Each group was labeled from the
-source at the scanned commit against our threat model. \textbf{Four of 60 are real
-BOLAs: 6.7\% (Wilson 95\%: 2.6--15.9\%).} Every stratum scored exactly 1 of 15, so
-agreement between the two detectors does not raise precision. Three positives are
-MCP tools: a multi-tenant SaaS whose tool loads a caller-chosen environment and
-writes with its stored credentials; a server whose SSO middleware never compares the
-token with the requested workspace; and an unauthenticated server that filters by a
-caller-supplied organization id. The fourth is a REST route found by the lab rules.
+one per repository per stratum (51 repositories). Each group was labeled against our
+threat model from the source at the scanned commit. LLM agents following a written
+rubric labeled all 60; a second set of agents, not shown those labels, labeled all 60
+again. The two passes agreed on bug versus false positive for 57 of 60 groups
+(Cohen's $\kappa=0.70$) and on the cause for 46 ($\kappa=0.68$). A third agent
+settled each of the 14 disagreements from both arguments and the code, and the
+authors reviewed every changed label and every positive.
+\textbf{Six of 60 are real BOLAs: 10.0\% (Wilson 95\%: 4.7--20.1\%).} The strata
+score 1, 2, 1 and 2 of 15 (both detectors, Semgrep only, CodeQL only, lab rules
+only), so agreement between the two detectors does not raise precision. Five
+positives are MCP tools in four projects: two tools of a multi-tenant SaaS that act on
+a tenant or user id taken from the tool's arguments; a server whose SSO middleware
+never compares the token with the requested workspace; an unauthenticated server that
+filters by a caller-supplied organization id; and a game backend whose tool builds the
+acting user from its own arguments, then charges that user and changes their record.
+The sixth is a REST route found by the lab rules.
 We do not name the projects
-while we notify their maintainers. The 56 false positives fall into the rows of
-Table~\ref{tab:facts}: a real guard in a form the detectors do not model (23,
-mostly owner-scoped ORM or SQL queries and resolver helpers that return an
-already-checked object, plus two in unreachable code), a server with a single
-principal (19), a value that is not an owned object (10), and authorization
-enforced upstream (4).
+while we notify their maintainers. The 54 false positives fall into the rows of
+Table~\ref{tab:facts}, each counted under the first cause that applies: a real guard
+in a form the detectors do not model (18, mostly owner-scoped ORM or SQL queries and
+resolver helpers that return an already-checked object), a server with a single
+principal (27), a value that is not an owned object (6, including tools that are no
+longer mounted), and authorization enforced upstream (3).
 
 \paragraph{Recall on real fixes.} Langflow's CVE-2026-105699, one of 28 MCP
 authorization advisories we found, is a typical Python MCP BOLA: a
@@ -46,7 +54,7 @@ one) is 0/2.
 \begin{axis}[
   xbar=1pt, width=0.7\linewidth, height=7cm,
   bar width=4pt, enlarge y limits=0.12,
-  xmin=0, xmax=25, xtick distance=5,
+  xmin=0, xmax=30, xtick distance=5,
   xlabel={Alert groups},
   symbolic y coords={Upstream authz,Not an owned object,Single principal,Unmodeled guard,Real BOLA},
   ytick=data, tick label style={font=\footnotesize}, label style={font=\footnotesize},
@@ -56,17 +64,17 @@ one) is 0/2.
   legend cell align=left, reverse legend,
   axis lines*=left,
 ]
-\addplot[draw=black, fill=white] coordinates {(1,Real BOLA) (9,Unmodeled guard) (11,Single principal) (0,Not an owned object) (3,Upstream authz)};
-\addplot[draw=black, fill=black!40] coordinates {(4,Real BOLA) (22,Unmodeled guard) (1,Single principal) (5,Not an owned object) (3,Upstream authz)};
-\addplot[draw=black, fill=black!85] coordinates {(4,Real BOLA) (23,Unmodeled guard) (19,Single principal) (10,Not an owned object) (4,Upstream authz)};
+\addplot[draw=black, fill=white] coordinates {(2,Real BOLA) (5,Unmodeled guard) (13,Single principal) (2,Not an owned object) (2,Upstream authz)};
+\addplot[draw=black, fill=black!40] coordinates {(6,Real BOLA) (17,Unmodeled guard) (3,Single principal) (6,Not an owned object) (3,Upstream authz)};
+\addplot[draw=black, fill=black!85] coordinates {(6,Real BOLA) (18,Unmodeled guard) (27,Single principal) (6,Not an owned object) (3,Upstream authz)};
 \legend{CodeQL v2, With specification, Sampled}
 \end{axis}
 \end{tikzpicture}
 \caption{The 60 sampled alert groups by label, and how many each approach keeps
 (specification: 35 kept; CodeQL v2: 24 kept of the 58 it scanned). The
 specification removes almost all single-principal noise and keeps every real bug;
-CodeQL v2 clears more unmodeled guards but keeps only one real bug. v2 could not scan
-two groups (one guarded, one upstream).}
+CodeQL v2 clears more unmodeled guards but keeps only two of the six real bugs. v2 could not
+scan two groups (one guarded, one upstream).}
 \label{fig:field}
 \end{figure}
 
@@ -82,14 +90,15 @@ each of the 51 specifications: principal accessors, whether there is more than o
 principal, and entry-point decorators. A sampled alert survives if, at the same
 commit, a detector that flagged it still does and the repository is multi-principal.
 
-\paragraph{The deployment fact does most of the work.} It removes 18 of the 19
-single-principal false positives (Figure~\ref{fig:field}) and six others, keeps all four true positives, and
-raises precision from 6.7\% to 11.4\% (4/35; Wilson 4.5--26.0\%), close to the
-12.1\% (4/33) from filtering on the labelers' own judgment of intended use. Median
+\paragraph{The deployment fact does most of the work.} It removes 24 of the 27
+single-principal false positives (Figure~\ref{fig:field}) and one guarded one, keeps all six true
+positives, and raises precision from 10.0\% to 17.1\% (6/35; Wilson 8.1--32.7\%),
+close to the 18.2\% (6/33) from filtering on the labelers' own judgment of intended
+use. Median
 refined-detector alerts per repository fall from 192 to 29.
 
 \paragraph{The principal facts fix recall, not guards.} They remove only one of the
-14 guarded false positives our detectors raise: the principal is now known, but the
+10 guarded false positives the refined detectors raise: the principal is now known, but the
 guard is an owner-scoped query or a resolver helper the guard model does not
 recognize. With them, though, the CodeQL query flags Langflow's vulnerable resource
 handler and the memory server's vulnerable cascade, and neither fixed version; given

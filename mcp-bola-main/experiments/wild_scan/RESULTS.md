@@ -33,30 +33,31 @@ on 13,691 of 24,289 handler-level alert groups.
 60 handler-level alert groups were drawn from multi-principal-candidate repositories: 15 per
 agreement stratum, seed 750, at most one per repository per stratum (51 repositories). Each was
 labelled against source read at the scanned commit by LLM agents following a written rubric
-(authors' spot-check pending). Repository code was never executed.
+(a second blind agent pass and an adjudicating agent, then review of the changed labels and all true positives by the authors; see `../spec_study/RESULTS.md`). Repository code was never executed.
 
 | Stratum | TP | precision [95% Wilson] |
 |---|---|---|
 | CodeQL + Semgrep refined agree | 1/15 | 6.7% [1.2, 29.8] |
-| Semgrep refined only | 1/15 | 6.7% [1.2, 29.8] |
+| Semgrep refined only | 2/15 | 13.3% [3.7, 37.9] |
 | CodeQL refined only | 1/15 | 6.7% [1.2, 29.8] |
-| Lab rules only | 1/15 | 6.7% [1.2, 29.8] |
-| **All** | **4/60** | **6.7% [2.6, 15.9]** |
-| Only servers intended to be multi-user (33) | 4/33 | 12.1% [4.8, 27.3] |
+| Lab rules only | 2/15 | 13.3% [3.7, 37.9] |
+| **All** | **6/60** | **10.0% [4.7, 20.1]** |
+| Only servers intended to be multi-user (33) | 6/33 | 18.2% [8.6, 34.4] |
 
-The lab-only true positive is a REST route, not an MCP tool, so the MCP-scoped rate is 3/60.
+One lab-only true positive is a REST route, not an MCP tool, so the MCP-scoped rate is 5/60
+(five tools in four projects).
 
-False-positive causes (56):
+False-positive causes (54; each counted under the first that applies, in the order below):
 
 | Cause | n | What it means |
 |---|---|---|
-| FP-guarded | 23 | A check exists the rules did not see. It usually sits in a helper (an owner- or tenant-scoped query inside a called function, `authorize(...)`, or token-subject comparison). Sometimes the role gate is coarse, or the code is unreachable. |
-| FP-single-principal | 19 | Local, stdio or operator-credential servers have no second principal, so there is nothing to bypass. |
-| FP-not-object | 10 | The parameter is not an object reference (an echo in a test, public catalogue data, a SHA inside an already-chosen repo), or the alert is not in an MCP tool at all. |
-| FP-upstream-authz | 4 | The selector is forwarded to an upstream API that authorises it with the caller's own credentials. |
+| FP-guarded | 18 | A check exists the rules did not see. It usually sits in a helper (an owner- or tenant-scoped query inside a called function, `authorize(...)`, or token-subject comparison). Sometimes the role gate is coarse, or the code is unreachable. |
+| FP-single-principal | 27 | Local, stdio or operator-credential servers have no second principal, so there is nothing to bypass. |
+| FP-not-object | 6 | The parameter is not an object reference (an echo in a test, public catalogue data, a SHA inside an already-chosen repo), or the alert is not in an MCP tool at all. |
+| FP-upstream-authz | 3 | The selector is forwarded to an upstream API that authorises it with the caller's own credentials. |
 
-Agreement between the two refined tools does not raise precision: agreeing alerts score 1/15, the
-same as each tool alone. On the benchmark the tools were complementary; in the field they mostly
+Agreement between the two refined tools does not raise precision: agreeing alerts score 1/15, no
+better than each tool alone (1 or 2 of 15). On the benchmark the tools were complementary; in the field they mostly
 share false positives.
 
 ### True positives (anonymised; to be disclosed before publication)
@@ -93,14 +94,14 @@ principal comparison plus a deny inside an MCP handler; memory-hub is the cleare
 ## Interpretation
 
 1. Benchmark precision does not carry over. On the benchmark, refined CodeQL had 0 FP on held-out
-   cases; in the field its precision is about 7%. The gap is explained by two things the benchmark
-   does not model: guards inside helper code (23/56) and servers that have no second principal
-   (19/56).
+   cases; in the field its precision is about 10%. The gap is explained by two things the benchmark
+   does not model: guards inside helper code (18/54) and servers that have no second principal
+   (27/54).
 2. A deployment precondition is the largest single fix. Restricting to servers meant to be
-   multi-user doubles precision, from 6.7% to 12.1%. Detecting that a server serves more than one
+   multi-user nearly doubles precision, from 10.0% to 18.2%. Detecting that a server serves more than one
    principal belongs in the analysis, not in the triage.
-3. Real BOLAs exist and the tools find some. 3 MCP-tool BOLAs turned up in 60 sampled alerts, each
-   flagged by a different tool combination.
+3. Real BOLAs exist and the tools find some. 5 MCP-tool BOLAs in four projects turned up in 60 sampled
+   alerts, flagged by different tool combinations.
 4. Known real-world BOLAs fall outside the source and principal model. Resource handlers, the
    low-level server API, ContextVar principals and cascading effects are not covered, so recall on
    real fixes is 0/2.
@@ -109,8 +110,8 @@ principal comparison plus a deny inside an MCP handler; memory-hub is the cleare
 
 `../spec_study/RESULTS.md` re-runs the refined detectors on the 51 sampled
 repositories with a blind, per-repository specification (principal accessors,
-multi-principal or not, entry points). It keeps all four true positives, raises
-precision to 11.4%, cuts the median alerts per repository from 192 to 29, and lets
+multi-principal or not, entry points). It keeps all six true positives, raises
+precision to 17.1%, cuts the median alerts per repository from 192 to 29, and lets
 the CodeQL query separate both real vulnerable/fixed pairs above. It does not
 remove the guarded false positives, which need models for owner-scoped queries and
 resolver helpers.
