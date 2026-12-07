@@ -44,24 +44,21 @@ one) is 0/2.
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-  xbar=1pt, width=0.86\linewidth, height=5.6cm,
+  xbar=0.8pt, width=0.8\linewidth, height=5.6cm,
   bar width=5pt, enlarge y limits=0.14,
-  xmin=0, xmax=25, xlabel={\sffamily\footnotesize alert groups},
+  xmin=0, xmax=25, xtick distance=5,
+  xlabel={Alert groups},
   symbolic y coords={Upstream authz,Not an owned object,Single principal,Unmodeled guard,Real BOLA},
-  ytick=data, xtick distance=5,
-  yticklabel style={font=\sffamily\footnotesize},
-  xticklabel style={font=\sffamily\scriptsize, /pgf/number format/assume math mode=true},
-  nodes near coords={\pgfmathprintnumber[assume math mode=true]{\pgfplotspointmeta}},
-  nodes near coords style={font=\sffamily\scriptsize, color=black!75},
-  legend style={font=\sffamily\scriptsize, at={(0.5,1.03)}, anchor=south,
-                draw=none, legend columns=-1, /tikz/every even column/.append style={column sep=8pt}},
-  reverse legend,
-  axis lines*=left, xmajorgrids, grid style={black!10},
-  every axis plot/.append style={draw=none},
+  ytick=data, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  nodes near coords, nodes near coords style={font=\scriptsize},
+  legend style={font=\footnotesize, at={(0.5,1.03)}, anchor=south, legend columns=-1,
+                /tikz/every even column/.append style={column sep=6pt}},
+  legend cell align=left, reverse legend,
+  axis lines*=left,
 ]
-\addplot[fill=cbench] coordinates {(1,Real BOLA) (9,Unmodeled guard) (11,Single principal) (0,Not an owned object) (3,Upstream authz)};
-\addplot[fill=cfix] coordinates {(4,Real BOLA) (22,Unmodeled guard) (1,Single principal) (5,Not an owned object) (3,Upstream authz)};
-\addplot[fill=cfield] coordinates {(4,Real BOLA) (23,Unmodeled guard) (19,Single principal) (10,Not an owned object) (4,Upstream authz)};
+\addplot[draw=black, fill=white] coordinates {(1,Real BOLA) (9,Unmodeled guard) (11,Single principal) (0,Not an owned object) (3,Upstream authz)};
+\addplot[draw=black, fill=black!40] coordinates {(4,Real BOLA) (22,Unmodeled guard) (1,Single principal) (5,Not an owned object) (3,Upstream authz)};
+\addplot[draw=black, fill=black!85] coordinates {(4,Real BOLA) (23,Unmodeled guard) (19,Single principal) (10,Not an owned object) (4,Upstream authz)};
 \legend{Kept by CodeQL v2 (24 of 58), Kept with specification (35), Sampled (60)}
 \end{axis}
 \end{tikzpicture}

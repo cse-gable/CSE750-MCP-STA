@@ -3,9 +3,8 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{mathptmx}
-\usepackage[scaled=0.92]{helvet}
 \usepackage{microtype}
-\usepackage[table]{xcolor}
+\usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{multirow}
@@ -13,26 +12,13 @@
 \usepackage{listings}
 \usepackage{amsmath}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\usetikzlibrary{positioning,arrows.meta}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
-\usepackage[skins]{tcolorbox}
-\usepackage{titlesec}
-\usepackage[font=small,labelfont={bf,sf},skip=5pt]{caption}
-\usepackage{fancyhdr}
+\usepackage[font=small,labelfont=bf,skip=5pt]{caption}
 \usepackage{url}
 \usepackage{multicol}
-
-% Palette
-\definecolor{accent}{HTML}{1F4E79}
-\definecolor{accentlight}{HTML}{E8EFF7}
-\definecolor{ours}{HTML}{F2F6FA}
-\definecolor{cbench}{HTML}{4472C4}
-\definecolor{cfield}{HTML}{C55A11}
-\definecolor{cfix}{HTML}{548235}
-\definecolor{cgray}{HTML}{7F7F7F}
-
-\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\usepackage[hidelinks]{hyperref}
 
 \lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true,
         frame=single, framesep=3pt, xleftmargin=4pt, xrightmargin=4pt}
@@ -40,47 +26,25 @@
 \emergencystretch=3em
 \renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.85}
 \setlength{\textfloatsep}{12pt plus 2pt minus 4pt}
-\setlength{\floatsep}{10pt plus 2pt minus 2pt}
-\newcommand{\bignum}[1]{{\sffamily\bfseries\normalsize #1}}
-\newcommand{\RQ}[1]{\textbf{\textsf{\color{accent}RQ#1}}}
+\newcommand{\RQ}[1]{\textbf{RQ#1}}
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{1.2ex \@plus .4ex \@minus .2ex}{-0.8em}{\normalfont\normalsize\bfseries}}
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.6ex \@plus -.6ex \@minus -.2ex}{1.2ex \@plus .2ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2ex \@plus -.5ex \@minus -.2ex}{0.8ex \@plus .2ex}{\normalfont\normalsize\bfseries}}
+\makeatother
 
-% Headings: sans-serif, accent color, compact
-\titleformat{\section}{\large\sffamily\bfseries\color{accent}}{\thesection}{0.6em}{}
-\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{accent}}{\thesubsection}{0.6em}{}
-\titlespacing*{\section}{0pt}{12pt plus 3pt minus 2pt}{5pt plus 1pt}
-\titlespacing*{\subsection}{0pt}{9pt plus 2pt minus 2pt}{4pt plus 1pt}
-\titleformat{\paragraph}[runin]{\normalsize\bfseries}{}{0pt}{}
-\titlespacing*{\paragraph}{0pt}{5pt plus 2pt minus 1pt}{0.6em}
-
-% Running header
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\footnotesize\sffamily\color{cgray}Static Detection of BOLA in MCP Servers}
-\fancyhead[R]{\footnotesize\sffamily\color{cgray}CSE 750 Final Report}
-\fancyfoot[C]{\footnotesize\sffamily\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{{\color{cgray!50}\hrule height\headrulewidth width\headwidth \vskip-\headrulewidth}}
-\setlength{\headheight}{14pt}
-\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\footnotesize\sffamily\thepage}}
+\title{\vspace{-1.5em}How Well Does Static Analysis Find Broken Object-Level\\
+Authorization in MCP Servers? An Empirical Study\\[4pt]
+\large CSE 750 --- Final Project Report}
+\author{Nathan Gable \qquad Lorenzo Price\\[2pt] \small Team NL-MCP-STA}
+\date{\today}
 
 \begin{document}
 
-% Title block
-\thispagestyle{plain}
-\begin{center}
-\textcolor{cgray}{\sffamily\footnotesize\MakeUppercase{CSE 750 --- Final Project Report}}\par\vspace{6pt}
-{\sffamily\bfseries\Large\color{accent}How Well Does Static Analysis Find Broken\\[2pt]
-Object-Level Authorization in MCP Servers?\par}\vspace{4pt}
-{\sffamily\large An Empirical Study\par}\vspace{10pt}
-{\large Nathan Gable \qquad Lorenzo Price\par}\vspace{2pt}
-{\small Team NL-MCP-STA \quad\textperiodcentered\quad \today\par}
-\end{center}
-\vspace{2pt}
+\maketitle
 
-\begin{tcolorbox}[enhanced, colback=accentlight, colframe=accentlight, boxrule=0pt,
-  arc=2pt, left=10pt, right=10pt, top=6pt, bottom=6pt]
-\small
-\noindent{\sffamily\bfseries\color{accent}Abstract.}\enspace
+\begin{abstract}
+\noindent
 MCP servers expose tools that agents call with caller-chosen arguments, many of
 which select server-side objects; acting on one without checking that the caller may
 is a broken object-level authorization (BOLA) vulnerability. On a behaviorally
@@ -102,7 +66,7 @@ original detectors flag 26 or more of 34 secure variants; on real servers it rep
 fewer guarded false positives but keeps only one of the four real BOLAs.
 Three of the four are in MCP tools; we are reporting them privately to their
 maintainers.
-\end{tcolorbox}
+\end{abstract}
 
 % ===========================================================================
 \section{Introduction}
@@ -126,11 +90,9 @@ whether code is vulnerable depends on which value is the trusted principal, whic
 objects have owners, and whether a check really binds this object to that principal
 before the effect.
 
+\smallskip\noindent\begin{minipage}{\linewidth}
 We study four research questions:
-
-\begin{tcolorbox}[enhanced, colback=white, colframe=accent, boxrule=0.6pt,
-  leftrule=3pt, arc=0pt, left=6pt, right=6pt, top=3pt, bottom=3pt]
-\begin{description}[leftmargin=2.6em, style=sameline, itemsep=1pt]
+\begin{description}[leftmargin=2.6em, style=sameline]
   \item[\RQ1] How accurately do existing configurations, generic and MCP-aware,
         detect BOLA in MCP tools?
   \item[\RQ2] What makes BOLA hard to detect statically, and why do they fail?
@@ -138,54 +100,29 @@ We study four research questions:
         the refinements?
   \item[\RQ4] Do the results transfer to open-source MCP servers, and if not, why?
 \end{description}
-\end{tcolorbox}
+\end{minipage}\smallskip
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[
-  font=\sffamily\footnotesize,
-  box/.style={draw=#1, fill=#1!8, rounded corners=2pt, line width=0.6pt,
-              align=center, minimum height=1.25cm, inner sep=3pt},
-  lane/.style={font=\sffamily\bfseries\footnotesize, text=#1, anchor=west},
-  arr/.style={-{Stealth[length=5pt]}, line width=0.7pt, draw=#1},
-  node distance=4mm and 3.2mm]
-% Lane 1: benchmark
-\node[lane=cbench] (l1) at (0,0) {Benchmark (\S\ref{sec:benchmark}--\ref{sec:rq3})};
-\node[box=cbench, text width=3.2cm, below=1.5mm of l1.south west, anchor=north west] (b1)
-  {\bignum{20} pairs\\vulnerable/secure,\\labels executed};
-\node[box=cbench, text width=3.0cm, right=of b1] (b2)
-  {\bignum{90} rewrites\\behavior-preserving\\transformations};
-\node[box=cbench, text width=3.4cm, right=of b2] (b3)
-  {\bignum{5} detectors\\3 baselines,\\2 refined};
-\node[box=cbench, text width=4.75cm, right=of b3] (b4)
-  {\bignum{7/9} held-out bugs\\CodeQL v1, no false positive\\(Semgrep 6/9; baselines 0/9)};
-\draw[arr=cbench] (b1) -- (b2); \draw[arr=cbench] (b2) -- (b3); \draw[arr=cbench] (b3) -- (b4);
-% Lane 2: field
-\node[lane=cfield, below=5mm of b1.south west, anchor=north west] (l2) {Field study (\S\ref{sec:field})};
-\node[box=cfield, text width=2.4cm, below=1.5mm of l2.south west, anchor=north west] (f1)
-  {\bignum{7,012}\\repos found};
-\node[box=cfield, text width=2.4cm, right=of f1] (f2) {\bignum{366}\\scanned\\(47M lines)};
-\node[box=cfield, text width=2.4cm, right=of f2] (f3) {\bignum{68,853}\\alerts};
-\node[box=cfield, text width=2.4cm, right=of f3] (f4) {\bignum{60}\\sampled\\and labeled};
-\node[box=cfield, text width=4.45cm, right=of f4] (f5)
-  {\bignum{4} real BOLAs\\precision \textbf{6.7\%}\\(CI 2.6--15.9\%)};
-\draw[arr=cfield] (f1) -- (f2); \draw[arr=cfield] (f2) -- (f3);
-\draw[arr=cfield] (f3) -- (f4); \draw[arr=cfield] (f4) -- (f5);
-% Lane 3: closing the gap
-\node[lane=cfix, below=5mm of f1.south west, anchor=north west] (l3) {Supplying the missing facts (\S\ref{sec:spec}, \S\ref{sec:expanded})};
-\node[box=cfix, text width=7.75cm, below=1.5mm of l3.south west, anchor=north west] (s1)
-  {\textbf{Per-repository specification} (LLM-written)\\
-   precision \textbf{6.7\%\,$\to$\,11.4\%}, all 4 bugs kept\\
-   median alerts per repo \textbf{192\,$\to$\,29}; real fixes \textbf{0/2\,$\to$\,2/2}};
-\node[box=cfix, text width=7.75cm, right=3.2mm of s1] (s2)
-  {\textbf{CodeQL v2} (built-in principal models)\\
-   expanded benchmark: \textbf{27/34} bugs, \textbf{1} FP\\
-   real servers: fewer guarded FPs, but \textbf{1/4} bugs kept};
+  font=\small,
+  box/.style={draw, align=center, text width=4.1cm, minimum height=1.45cm, inner sep=3pt},
+  arr/.style={-{Latex[length=2mm]}, thin},
+  node distance=7mm and 8mm]
+\node[box] (bench) {Benchmark (\S\ref{sec:benchmark})\\[1pt]\footnotesize 20 vulnerable/secure pairs,\\ 90 rewrites};
+\node[box, right=of bench] (det) {Detectors (\S\ref{sec:rq1}--\ref{sec:rq3})\\[1pt]\footnotesize 3 baselines,\\ refined Semgrep, CodeQL v1};
+\node[box, right=of det] (field) {Field study (\S\ref{sec:field})\\[1pt]\footnotesize 366 servers scanned,\\ 60 alert groups labeled};
+\node[box, below=of det] (spec) {Per-repository\\ specification (\S\ref{sec:spec})};
+\node[box, below=of field] (v2) {CodeQL v2 on expanded\\ benchmark (\S\ref{sec:expanded})};
+\draw[arr] (bench) -- (det);
+\draw[arr] (det) -- (field);
+\draw[arr] (field.south) -- (v2.north);
+\draw[arr] (field.south) ++(0,-0.3) -| (spec.north);
+\draw[arr, dashed] (field.north) -- ++(0,0.45) -| node[pos=0.25, above, font=\footnotesize]
+  {14 post-freeze pairs from field cases} (bench.north);
 \end{tikzpicture}
-\caption{Study overview. The refined detectors separate the benchmark's pairs, but
-on real servers only 4 of 60 sampled alerts are real bugs. Supplying the facts the
-benchmark had provided, per repository or as built-in models, recovers part of the
-gap.}
+\caption{Structure of the study. Field false positives motivate the specification
+and CodeQL v2; field cases also became new benchmark pairs (dashed).}
 \label{fig:overview}
 \end{figure}
 
@@ -387,8 +324,8 @@ Configuration & Dev (11) & Held-out (9) & Lab (8) & Guard (7) & Real (5) & TP / 
 B1 CodeQL stock          & 0 & 0 & 0 & 0 & 0 & 0 / 0 / 90 \\
 B2 Semgrep \texttt{auto} & 0 & 0 & 0 & 0 & 0 & 0 / 0 / 90 \\
 B3 Lab rules (MCP-aware) & 6 & 0 & 5 & 1 & 0 & 30 / 8 / 81 \\
-\rowcolor{ours}Ours: Semgrep refined    & 11 (1 FP) & 6 (1 FP) & 8 & 5 (1 FP) & 4 (1 FP) & 76 / 28 / 66 \\
-\rowcolor{ours}Ours: CodeQL v1          & 10 & \textbf{7} & 7 & \textbf{7} & 3 & 77 / \textbf{5} / \textbf{85} \\
+Ours: Semgrep refined    & 11 (1 FP) & 6 (1 FP) & 8 & 5 (1 FP) & 4 (1 FP) & 76 / 28 / 66 \\
+Ours: CodeQL v1          & 10 & \textbf{7} & 7 & \textbf{7} & 3 & 77 / \textbf{5} / \textbf{85} \\
 \bottomrule
 \end{tabular}
 \caption{Original benchmark: bugs found, with false positives where nonzero.
@@ -505,7 +442,7 @@ B1 CodeQL stock & 0      & 0     & 0     & 0     & 0     & 0              & 0 / 
 B3 Lab rules    & 6      & 0     & 1 (1) & 0     & 0     & 7 (1)          & 34 / 12 / 108 \\
 Semgrep refined & 11 (9) & 8 (6) & 7 (7) & 4 (4) & 1 (1) & 31 (27)        & 111 / 102 / 107 \\
 CodeQL v1       & 10 (8) & 7 (6) & 7 (7) & 4 (4) & 1 (1) & 29 (26)        & 107 / 98 / 111 \\
-\rowcolor{ours}CodeQL v2       & 9      & 7     & 7     & 4 (1) & 0     & \textbf{27 (1)} & 100 / \textbf{0} / \textbf{117} \\
+CodeQL v2       & 9      & 7     & 7     & 4 (1) & 0     & \textbf{27 (1)} & 100 / \textbf{0} / \textbf{117} \\
 \bottomrule
 \end{tabular}
 \caption{Expanded benchmark with realistic principals: bugs found, with false
