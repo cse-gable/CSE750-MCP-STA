@@ -1,5 +1,5 @@
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.75in,columnsep=0.3in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{mathptmx}
@@ -102,7 +102,7 @@ We study four research questions:
 \end{description}
 \end{minipage}\smallskip
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
   font=\small,
@@ -124,7 +124,7 @@ We study four research questions:
 \caption{Structure of the study. Field false positives motivate the specification
 and CodeQL v2; field cases also became new benchmark pairs (dashed).}
 \label{fig:overview}
-\end{figure}
+\end{figure*}
 
 \noindent Our answers point to one lesson: \emph{a benchmark that supplies the
 specification also hides what real code lacks} (Figure~\ref{fig:overview}). Told who
@@ -206,7 +206,7 @@ Semgrep rules target. \emph{Guard-pattern} cases are original: their vulnerable
 variants \emph{contain} a check that fails one of properties (i)--(iv), so the
 presence of a check cannot separate a pair.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\footnotesize
 \begin{tabularx}{\linewidth}{@{}llX@{}}
 \toprule
@@ -226,7 +226,7 @@ New shape & 1 & Ownership test passes when the object has no owner (N1) \\
 \caption{Benchmark strata: 20 original and 14 post-freeze pairs. In
 \texttt{manifest.json}, W$n$ is WILD-00$n$ and other ids carry an MCP- or SYN- prefix.}
 \label{tab:corpus}
-\end{table}
+\end{table*}
 
 \paragraph{Behavior-preserving rewrites.}\label{sec:variants} Five AST rewrites,
 applied identically to both variants: neutral names for guard helpers
@@ -312,7 +312,7 @@ parent's.
 Table~\ref{tab:main} gives the results on the original 20 pairs;
 \S\ref{sec:expanded} gives those on the expanded benchmark.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\small
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}lcccccc@{}}
@@ -332,7 +332,7 @@ Ours: CodeQL v1          & 10 & \textbf{7} & 7 & \textbf{7} & 3 & 77 / \textbf{5
 Held-out recall CIs (Wilson 95\%): Semgrep refined 35--88\%, CodeQL v1 45--94\%. The
 generic baselines are trivially stable because they never alert.}
 \label{tab:main}
-\end{table}
+\end{table*}
 
 \subsection{RQ1: Existing configurations}
 \label{sec:rq1}
@@ -386,7 +386,7 @@ deployment (who the principal is, whether there is more than one, where requests
 enter), and a \emph{vocabulary} of guard forms limited to the two shapes its cases
 use. Table~\ref{tab:facts} lists both with the field evidence of \S\ref{sec:field}.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\footnotesize
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}Xc>{\raggedright\arraybackslash}p{1.65cm}@{}}
 \toprule
@@ -402,7 +402,7 @@ What is owned; who enforces & Owned fixtures; the server & Public data, test val
 splits the field sample's 56 false positives; ``With spec'' is the change under a
 per-repository specification (\S\ref{sec:spec}).}
 \label{tab:facts}
-\end{table}
+\end{table*}
 
 \subsection{RQ3: Refined detectors}
 \label{sec:rq3}
@@ -429,7 +429,7 @@ summaries fix this (\S\ref{sec:expanded}).
 \section{Expanded Benchmark and CodeQL v2}
 \label{sec:expanded}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\small
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lccccccc@{}}
@@ -449,7 +449,7 @@ CodeQL v2       & 9      & 7     & 7     & 4 (1) & 0     & \textbf{27 (1)} & 100
 positives on secure variants in parentheses where nonzero. Wilson 95\% CI for
 CodeQL v2 recall on all 34 pairs: 63--90\%.}
 \label{tab:expanded}
-\end{table}
+\end{table*}
 
 \paragraph{The frozen detectors lose separation.} On the expanded benchmark
 (Table~\ref{tab:expanded}), with realistic principals, the

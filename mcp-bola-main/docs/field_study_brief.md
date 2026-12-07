@@ -128,9 +128,11 @@ does with each part of editv2:
   v2, the evaluation rerun, Table 4 (expanded benchmark) and its section, the v1/v2
   naming, American spelling, and the wording fixes in the field study and SDK
   paragraphs. The stability bars for the generic baselines (100, not 0) were right.
-- **Condensed for length** (the body ends on page 10; references run onto page 11): the v2 description and the list of v2's seven
+- **Condensed for length** (the report is now two-column, 7 pages with references): the v2 description and the list of v2's seven
   misses are now prose; Figure 1 was cut, since it repeated Table 2 (its confidence
   intervals moved into the table caption).
+- **New figures:** Figure 1 diagrams the study; Figure 2 charts the 60 sampled alerts by
+  label and how many the specification and v2 keep.
 - **Notes resolved:** the "18 of 20 vs. 20 of 28" note was right that the wording
   was off. All 20 secure variants are flagged under `extract_helper`, 18 of them
   newly; G1 and REAL-003 were already false positives. The hand-check note is now

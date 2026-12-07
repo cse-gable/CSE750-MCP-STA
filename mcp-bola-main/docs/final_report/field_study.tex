@@ -44,25 +44,26 @@ one) is 0/2.
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-  xbar=0.8pt, width=0.8\linewidth, height=5.6cm,
-  bar width=5pt, enlarge y limits=0.14,
+  xbar=1pt, width=0.7\linewidth, height=7cm,
+  bar width=4pt, enlarge y limits=0.12,
   xmin=0, xmax=25, xtick distance=5,
   xlabel={Alert groups},
   symbolic y coords={Upstream authz,Not an owned object,Single principal,Unmodeled guard,Real BOLA},
   ytick=data, tick label style={font=\footnotesize}, label style={font=\footnotesize},
   nodes near coords, nodes near coords style={font=\scriptsize},
-  legend style={font=\footnotesize, at={(0.5,1.03)}, anchor=south, legend columns=-1,
-                /tikz/every even column/.append style={column sep=6pt}},
+  legend style={font=\scriptsize, at={(0.4,-0.2)}, anchor=north, legend columns=-1,
+                draw=none, /tikz/every even column/.append style={column sep=5pt}},
   legend cell align=left, reverse legend,
   axis lines*=left,
 ]
 \addplot[draw=black, fill=white] coordinates {(1,Real BOLA) (9,Unmodeled guard) (11,Single principal) (0,Not an owned object) (3,Upstream authz)};
 \addplot[draw=black, fill=black!40] coordinates {(4,Real BOLA) (22,Unmodeled guard) (1,Single principal) (5,Not an owned object) (3,Upstream authz)};
 \addplot[draw=black, fill=black!85] coordinates {(4,Real BOLA) (23,Unmodeled guard) (19,Single principal) (10,Not an owned object) (4,Upstream authz)};
-\legend{Kept by CodeQL v2 (24 of 58), Kept with specification (35), Sampled (60)}
+\legend{CodeQL v2, With specification, Sampled}
 \end{axis}
 \end{tikzpicture}
-\caption{The 60 sampled alert groups by label, and how many each approach keeps. The
+\caption{The 60 sampled alert groups by label, and how many each approach keeps
+(specification: 35 kept; CodeQL v2: 24 kept of the 58 it scanned). The
 specification removes almost all single-principal noise and keeps every real bug;
 CodeQL v2 clears more unmodeled guards but keeps only one real bug. v2 could not scan
 two groups (one guarded, one upstream).}
