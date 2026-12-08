@@ -65,7 +65,8 @@ query separate two real vulnerable/fixed pairs that every frozen configuration
 misses. A revised query (v2) with built-in principal models finds 27 of 34 bugs with
 one false positive on an expanded benchmark it was developed with, and as many of the
 six field bugs as the original query. Five of the six are in MCP tools; we are
-reporting them privately to their maintainers.
+reporting them privately to their maintainers. Code, benchmark and results:
+\url{https://github.com/cse-gable/CSE750-MCP-STA}.
 \end{abstract}
 
 % ===========================================================================
@@ -150,7 +151,8 @@ It found five real BOLAs in MCP tools in four projects, which we are reporting
 privately to their maintainers.
 (6)~An expanded benchmark of 34 pairs with realistic principals, and a revised CodeQL
 query (v2) developed on it and run on the field sample (\S\ref{sec:expanded}). The
-benchmark, detector rules and results are public~\cite{artifact}; the repository
+benchmark, detector rules and results are public at
+\url{https://github.com/cse-gable/CSE750-MCP-STA}~\cite{artifact}; the repository
 does not name the projects with real bugs.
 
 % ===========================================================================
