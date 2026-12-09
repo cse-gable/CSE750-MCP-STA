@@ -1,5 +1,12 @@
 # MCP BOLA / IDOR benchmark
 
+> **Final version.** This README documents the original 20-pair benchmark. The final
+> benchmark has 34 pairs: it adds layered cases (`r01`–`r05`), a new guard shape
+> (`n01`) and field-derived cases (`w01`–`w08`), plus 117 rewrites. Our detectors are
+> in `rules/`, and the final results are in `reports/evaluation.md` and
+> `reports/evaluation_rerun.md`. See the [top-level README](../README.md) and the
+> [paper](docs/final_report/final_report.pdf).
+
 Twenty paired Python MCP examples (**20 vulnerable + 20 secure implementations**) of
 broken object-level authorization / IDOR, where a caller-supplied identifier is
 trusted to route or fetch state without binding it to the authenticated principal.
@@ -143,8 +150,8 @@ requires application-specific authorization semantics. Your query may need model
 MCP tool inputs, `current_principal()`, dictionary object access, and
 ownership/session/scope checks. A generic taint query that flags every user-controlled
 lookup will incorrectly flag secure variants. Do not assume a stock security suite
-covers these cases. No detector is included: the benchmark is independent of the query
-being evaluated, and labels must not be used as detector features. Three baselines have been
+covers these cases. The benchmark is independent of the detector being evaluated (our own
+detectors live separately in `rules/`), and labels must not be used as detector features. Three baselines have been
 run on the full corpus. Stock CodeQL `security-extended` and Semgrep `--config=auto`
 produced 0 alerts. The existing MCP-aware Semgrep rules from the lab detected 6 of 15
 synthetic and 0 of 5 real-CVE vulnerable variants, with no false positives. See

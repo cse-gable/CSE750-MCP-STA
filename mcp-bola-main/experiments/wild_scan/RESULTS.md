@@ -74,24 +74,21 @@ Agreement between the two refined tools does not raise precision: agreeing alert
 better than each tool alone (1 or 2 of 15). On the benchmark the tools were complementary; in the field they mostly
 share false positives.
 
-### True positives (anonymised; to be disclosed before publication)
+### True positives (anonymised; being reported privately to their maintainers)
 
-- **A. Multi-tenant SaaS, HTTP MCP endpoint.** A tool takes a caller-chosen `env_id`, loads the
-  environment by id alone, and writes with that environment's stored credentials. There is no
-  tenant check. Both refined tools flag it.
-- **B. Knowledge-base server with SSO middleware.** A tool takes `workspace_id`/`user_id` from the
-  arguments and reads that workspace's stored connector data. The middleware checks only that some
-  valid token is present. Flagged by Semgrep refined only.
-- **C. Construction-estimation backend.** An unauthenticated MCP server (published port) filters by a
-  caller-supplied `org_id`, so it leaks other organisations' data. Flagged by CodeQL refined only.
-- **D. (Out of MCP scope) FastAPI route.** `PUT`/`DELETE /reviews/{id}` has no ownership check.
-  Flagged by the lab rules.
-- **E. Same multi-tenant SaaS as A, second tool.** A deploy tool takes `tenant_id`/`user_id` as
-  arguments and, outside trusted in-process callers, resolves the tenant from them. Flagged by
-  Semgrep refined only. Added by the label adjudication.
-- **F. Game backend.** A tool builds the acting user from its own `actor_id`/`actor_role`
-  arguments, then deducts that user's coins and changes their record. Flagged by the lab rules
-  only. Added by the label adjudication.
+- **A. Multi-tenant SaaS.** A tool loads an object by a caller-chosen id and acts with that
+  object's stored credentials. There is no tenant check. Both refined tools flag it.
+- **B. Server with SSO middleware.** A tool reads stored data for a workspace named in its
+  arguments. The middleware checks only that some valid token is present, never that it matches
+  the workspace. Flagged by Semgrep refined only.
+- **C. Unauthenticated server.** A tool filters by a caller-supplied organization id, so it
+  returns other organizations' data. Flagged by CodeQL refined only.
+- **D. (Out of MCP scope) REST route.** An update/delete route has no ownership check. Flagged by
+  the lab rules.
+- **E. Same multi-tenant SaaS as A, second tool.** A tool takes the tenant or user from its
+  arguments. Flagged by Semgrep refined only. Added by the label adjudication.
+- **F. Game backend.** A tool builds the acting user from its own arguments, then charges that
+  user and changes their record. Flagged by the lab rules only. Added by the label adjudication.
 
 ## Recall on known real-world MCP BOLAs
 

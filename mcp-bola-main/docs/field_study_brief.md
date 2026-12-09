@@ -5,6 +5,9 @@ geometry: margin=0.85in
 fontsize: 11pt
 ---
 
+> **Note.** This is the team's internal working brief from the field study, kept for the record.
+> Some numbers here were later revised; the paper has the final figures.
+
 ## The short version
 
 Until now every result in our report came from test cases we wrote ourselves. We ran
@@ -60,7 +63,7 @@ We found five real authorization bugs in MCP tools in four projects, and a sixth
 an ordinary web API route:
 
 - a multi-tenant SaaS (two tools that take the tenant or user ID from the caller)
-- a knowledge-base server
+- a server whose SSO middleware never checks the requested workspace
 - an unauthenticated server that trusts a caller-supplied organisation ID
 - a game backend whose tool takes the acting user's ID as an argument
 
